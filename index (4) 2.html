@@ -1,0 +1,862 @@
+<!DOCTYPE html><html lang="tr"><head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YTPAVLOV | Yazılım Eğitimleri ve Oyunlar</title>
+    <link rel="icon" href="images/favicon.ico" sizes="48x48">
+    <link rel="icon" href="images/favicon-192.png" type="image/png" sizes="192x192">
+    <link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="description" content="YTPAVLOV: Yapay zeka (AI) ile yazılım geliştirme eğitimleri, AI developer/development portalı, FiveM ve MTA:SA server kurulum eğitimleri, özel yazılım projeleri ve oyunlar. Pavlov'un resmi sitesi.">
+    <meta name="keywords" content="ytpavlov, pavlov, yt pavlov, pavmc, pavroleplay, ai developer, ai development, yapay zeka geliştirici, yapay zeka eğitimi, ai portal, gta v roleplay, fivem server kurma, mta oop, cursor, antigravity">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://www.ytpavlov.com/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="YTPAVLOV">
+    <meta property="og:title" content="YTPAVLOV | Yazılım Eğitimleri ve Oyunlar">
+    <meta property="og:description" content="Yapay zeka ile yazılım geliştirme eğitimleri, AI portalı, FiveM/MTA server kurulum eğitimleri ve özel yazılım projeleri.">
+    <meta property="og:url" content="https://www.ytpavlov.com/">
+    <meta property="og:image" content="images/og-ytpavlov.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="YTPAVLOV — oyunlar, yazılım ve AI geliştirme">
+    <meta property="og:locale" content="tr_TR">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="images/og-ytpavlov.jpg">
+    <meta name="twitter:title" content="YTPAVLOV | Yazılım Eğitimleri ve Oyunlar">
+    <meta name="twitter:description" content="Yapay zeka ile yazılım geliştirme eğitimleri, AI portalı ve özel yazılım projeleri.">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/neon-home.css">
+    <link rel="preload" href="images/pavheist.webp" as="image" fetchpriority="high">
+    <script nonce="" src="js/pav-lab.js" defer=""></script>
+    <script nonce="" src="js/pav-guides.js" defer=""></script>
+    <script nonce="" src="js/pav-studio.js" defer=""></script>
+    <script nonce="" src="js/pav-library.js" defer=""></script>
+    <script nonce="" src="js/pav-plus.js" defer=""></script>
+    <meta name="theme-color" content="#050507">
+    <script nonce="" type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "Organization",
+                "@id": "https://www.ytpavlov.com/#org",
+                "name": "YTPAVLOV",
+                "alternateName": ["YT Pavlov", "Pavlov"],
+                "url": "https://www.ytpavlov.com/",
+                "logo": {"@type": "ImageObject", "url": "https://www.ytpavlov.com/assets/images/favicon-512.png", "width": 512, "height": 512},
+                "sameAs": ["https://www.youtube.com/@ytpavlov", "https://discord.gg/ytpavlov", "https://www.instagram.com/ytpavlov/", "https://www.tiktok.com/@ytpavlov"]
+            },
+            {
+                "@type": "WebSite",
+                "name": "YTPAVLOV",
+                "url": "https://www.ytpavlov.com/",
+                "publisher": {"@id": "https://www.ytpavlov.com/#org"},
+                "inLanguage": "tr"
+            },
+            {
+                "@type": "FAQPage",
+                "mainEntity": [
+                    {
+                        "@type": "Question",
+                        "name": "YTPAVLOV sistemleri güvenli mi?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Altyapıda hazırlanmış sorgular, CSRF doğrulaması, çıktı kaçışlama ve erişim kontrolleri kullanılır. Parolalar tek yönlü olarak hashlenir; özel hesap ve eğitim verileri yalnız yetkili oturumlara gösterilir."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Yardıma ihtiyacım olduğunda ne yapabilirim?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Discord sunucumuzdaki 22.000+ kişilik topluluğun destek kanalından veya site üzerinden ticket açarak teknik ekibe ulaşabilirsin. Aklına takılan her soruyu Discord destek odasında sorabilirsin."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Özel yazılım veya AI projesi yaptırabilir miyim?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Evet. Web sitesi, Discord botu, FiveM/MTA script'i ve yapay zeka entegrasyonu gibi özel projeler için Özel Projeler sayfasından talep oluşturabilirsin. Ekibimiz talebini inceleyip fiyat teklifiyle döner."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Site seviyeleri nasıl çalışıyor?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Hesabınla sitede ve XP destekli oyunlarda aktif vakit geçirdikçe XP kazanırsın. Aktif geçen her dakika 1 XP, günlük giriş 5 XP. Seviyen profilinde, menüde ve skor tablosunda görünür; seviye atladığında ekranda bildirim çıkar."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Eğitimlere ne kadar süre erişebilirim?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Erişim koşulları eğitim paketine ve üyelik seviyesine göre değişir. Gerekli seviyeyi eğitim kartında görebilirsin. Süreli üyelik içerikleri için aktif üyelik gerekir; erişim durumunu panelinden kontrol edebilirsin."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "İlk defa sunucu açıyorum, bu sistemi kullanabilir miyim?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Evet. Eğitimler sıfırdan ileri seviyeye tasarlandı; kodlama bilgin olmasa bile yönergeleri izleyerek sunucunu açabilirsin."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Eğitim videoları hangi seviyeye hitap ediyor?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Sıfırdan ileri seviyeye. Kurulumdan yayına alma aşamasına kadar her adım ekran kaydıyla anlatılır; hazır dosyalar ve promptlar da paketlere dahildir."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Sertifika veriyor musunuz?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Evet. Tamamladığın eğitimler için hesabına özel PDF sertifika tanımlanabilir ve panelinden güvenli şekilde indirebilirsin."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "YouTube Katıl üyeliğimi siteye nasıl bağlarım?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Giriş yaptıktan sonra panelindeki \"YT Katıl Seviyesi\" sekmesinden YouTube kullanıcı adını ve üyelik kanıtı ekran görüntünü gönder. Yönetici onayından sonra seviyene uygun ayrıcalıklar hesabına açılır."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Discord hesabımı bağlamak zorunda mıyım?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Zorunlu değil ama önerilir. Discord bağlantısıyla onaylanan Katıl seviyene uygun roller sunucuda otomatik eşitlenir, sana özel duyuru ve kaynaklara erişirsin."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Hesabımın güvenliği için ne yapmalıyım?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Güçlü ve benzersiz bir şifre kullan, kimseyle paylaşma. Şifreni panelindeki Hesap Ayarları bölümünden değiştirebilirsin; değişiklikten sonra diğer cihazlardaki oturumlar otomatik kapanır."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "Ödeme yaptım ama eğitimim görünmüyor, ne yapmalıyım?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Erişimler kısa süre içinde tanımlanır. Gecikme olursa site üzerinden destek talebi aç veya Discord destek kanalından bize ulaş; ekibimiz kontrol edip erişimini tanımlar."
+                        }
+                    },
+                    {
+                        "@type": "Question",
+                        "name": "İade politikanız nedir?",
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": "Dijital içerik teslim edildikten sonra iade yapılamaz. Satın almadan önce aklına takılan her şeyi Discord destek kanalından sorabilirsin; doğru paketi seçmene yardımcı oluruz."
+                        }
+                    }
+                ]
+            }
+        ]
+    }
+    </script>
+<meta name="google-adsense-account" content="ca-pub-4249277204248866"><script nonce="" async="" src="js/adsbygoogle.js"></script><script nonce="" defer="" src="js/adsense.js"></script></head>
+<body class="studio-public-home">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap">
+<link rel="stylesheet" href="css/studio-theme.css">
+<link rel="stylesheet" href="css/community.css">
+<link rel="stylesheet" href="css/neon.css">
+<link rel="stylesheet" href="css/pav-nav.css">
+<link rel="stylesheet" href="css/pav-library.css">
+<link rel="stylesheet" href="css/pav-lab.css">
+<link rel="stylesheet" href="css/pav-plus.css">
+<link rel="stylesheet" href="css/pav-studio.css"><script nonce="" src="js/pav-nav.js" defer=""></script>
+<script nonce="" src="js/studio-theme.js" defer=""></script>
+<script nonce="" src="js/neon.js" defer=""></script>
+<div class="nx-ambient" aria-hidden="true"><i class="nx-amb-1"></i><i class="nx-amb-2"></i><i class="nx-amb-3"></i><i class="nx-amb-grid"></i><i class="nx-amb-noise"></i></div>
+<!-- Page Transition Overlay -->
+<div id="page-transition" style="position:fixed; inset:0; background:var(--bg-dark); z-index:9999; opacity:0; pointer-events:none; transition:opacity 0.4s ease;"></div>
+<noscript><style>#page-transition{display:none!important}</style></noscript>
+<script nonce="">
+    // Browsers without cross-document view transitions fade the new page in from the backdrop colour.
+    if (!('onpagereveal' in window) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const pt = document.getElementById('page-transition');
+        if (pt) { pt.style.transition = 'none'; pt.style.opacity = '1'; requestAnimationFrame(() => { pt.style.transition = 'opacity .35s ease'; }); }
+    }
+</script>
+<script nonce="">
+    // Fade in on load
+    window.addEventListener('DOMContentLoaded', () => {
+        setTimeout(() => { 
+            const pt = document.getElementById('page-transition');
+            if(pt) pt.style.opacity = '0'; 
+        }, 50);
+    });
+    // Smooth navigation: links to the page we are already on scroll instead of reloading;
+    // other pages cross-fade (CSS view transitions, or a short fade where those are missing).
+    (() => {
+        const samePath = (a, b) => {
+            const clean = p => p.replace(/\/index(\.php)?$/, '/').replace(/\.php$/, '').replace(/\/+$/, '') || '/';
+            return clean(a) === clean(b);
+        };
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const nativeTransitions = 'onpagereveal' in window;
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+            if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+            if (link.hasAttribute('download') || link.target || link.hasAttribute('data-launch-open') || link.origin !== window.location.origin || link.protocol.indexOf('http') !== 0) return;
+            if (samePath(link.pathname, window.location.pathname) && link.search === window.location.search) {
+                let target = null;
+                if (link.hash) {
+                    try { target = document.getElementById(decodeURIComponent(link.hash.slice(1))); }
+                    catch { return; }
+                }
+                if (link.hash && !target) return;
+                e.preventDefault();
+                if (target) target.scrollIntoView({behavior: reduced ? 'auto' : 'smooth', block: 'start'});
+                else window.scrollTo({top: 0, behavior: reduced ? 'auto' : 'smooth'});
+                if (link.href !== window.location.href) {
+                    history.pushState(null, '', link.href);
+                    window.dispatchEvent(new Event('pav:navigate'));
+                }
+                if (target?.matches('section[tabindex]')) target.focus({preventScroll:true});
+                return;
+            }
+            if (nativeTransitions || reduced) return;
+            const pt = document.getElementById('page-transition');
+            if (!pt || getComputedStyle(pt).display === 'none') return;
+            e.preventDefault();
+            pt.style.transition = 'opacity .22s ease';
+            pt.style.opacity = '1';
+            setTimeout(() => { window.location.href = link.href; }, 200);
+        });
+    })();
+    window.addEventListener('pageshow', () => {
+        const overlay = document.getElementById('page-transition');
+        if (overlay) overlay.style.opacity = '0';
+    });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const pt = document.getElementById('page-transition');
+        if(pt) pt.style.transition = 'none';
+    }
+</script>
+
+<!-- Navbar -->
+<nav class="navbar" aria-label="Ana menü">
+    <div class="nav-brand">
+        <a href="/" style="color:var(--text-main); text-decoration:none; display:flex; align-items:center; gap:0.6rem;">
+            <img src="images/logo-96.webp" width="28" height="28" alt="YTPAVLOV Logo" style="height: 28px; border-radius: 6px;">
+            <span style="font-weight: 700; letter-spacing: -0.5px; font-size: 1.1rem; color: #fff;">YTPAVLOV</span>
+        </a>
+    </div>
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav-links" aria-label="Menüyü aç">
+        <i class="fa-solid fa-bars"></i>
+    </button>
+    <div class="nav-links" id="site-nav-links">
+        <a href="/" class="active"><i class="fa-solid fa-house" style="font-size:.8rem;margin-right:5px;opacity:.75;"></i>Ana Sayfa</a>
+        <a href="/#games"><i class="fa-solid fa-gamepad" style="font-size:.8rem;margin-right:5px;opacity:.75;"></i>Oyunlar</a>
+        <a href="/egitimler" class="">Eğitimler</a>
+        <a href="/projelerimiz" class=""><i class="fa-solid fa-code" aria-hidden="true" style="font-size:.8rem;margin-right:5px;opacity:.75;"></i>Projelerimiz</a>
+        <div class="nav-drop nav-explore">
+            <button type="button" class="nav-drop-btn" aria-expanded="false" aria-controls="nav-explore-menu"><i class="fa-solid fa-compass" aria-hidden="true"></i>Keşfet <i class="fa-solid fa-chevron-down" aria-hidden="true" style="font-size:.65rem;"></i></button>
+            <div class="nav-drop-menu" id="nav-explore-menu">
+                <div class="nav-menu-group"><span>Oyun stüdyosu</span>
+                    <a href="/oyun/pavheist/"><i class="fa-solid fa-car-side" aria-hidden="true"></i>PAVHEIST</a>
+                    <a href="/oyun/pavheist/royale/"><i class="fa-solid fa-wind" aria-hidden="true"></i>PAVDROP</a>
+                    <a href="/oyun/pavorant/game/"><i class="fa-solid fa-users" aria-hidden="true"></i>PAVORANT</a>
+                    <a href="/pavnite"><i class="fa-solid fa-parachute-box" aria-hidden="true"></i>PAVNITE</a>
+                    <a href="/pavrocket"><i class="fa-solid fa-rocket" aria-hidden="true"></i>PAVROCKET</a>
+                    <a href="/pavoguns-2"><i class="fa-solid fa-crosshairs" aria-hidden="true"></i>PAVOGUNS 2</a>
+                    <a href="/#games"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>Tüm oyunlar</a>
+                </div>
+                <div class="nav-menu-group"><span>Üret ve öğren</span>
+                    <a href="/#labs" data-nav-studio=""><i class="fa-solid fa-code" aria-hidden="true"></i>Pavlov Labs</a>
+                    <a href="/ai_portal"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>AI Portal</a>
+                    <a href="/rehber"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Rehberler</a>
+                    <a href="/egitimler"><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i>Eğitimler</a>
+                    <a href="/ucretsiz_yontemler"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i>Ücretsiz Yöntemler</a>
+                    <a href="/prompt_lab"><i class="fa-solid fa-terminal" aria-hidden="true"></i>Prompt Lab</a>
+                </div>
+                <a class="nav-community-link" href="https://discord.gg/ytpavlov" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord" aria-hidden="true"></i> Discord topluluğuna gel <span aria-hidden="true">↗</span></a>
+            </div>
+        </div>
+        <a href="/support" class=""><i class="fa-solid fa-headset" style="font-size:.8rem;margin-right:5px;opacity:.75;"></i>Destek</a>
+    </div>
+    <div style="display:flex; align-items:center; gap: 10px;">
+                    <a href="/login" class="btn-outline" style="padding: 0.5rem 1.2rem; font-size: 0.85rem;">Oturum Aç</a>
+            </div>
+</nav>
+
+<!-- Cookie Consent Banner -->
+<div id="cookie-banner" style="position: fixed; bottom: 20px; left: 20px; z-index: 9998; max-width: 360px; background: rgba(20, 20, 28, 0.95); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 16px; padding: 1.5rem; display: block; box-shadow: rgba(0, 0, 0, 0.4) 0px 8px 32px;">
+    <p style="font-size:0.85rem; color:var(--text-muted); line-height:1.6; margin-bottom:1rem;">Giriş ve oyun kayıtları için gerekli çerezler ve tarayıcı kaydı kullanıyoruz. Reklam sunulan sayfalarda Google reklam teknolojileri de kullanılabilir. Reklam tercihlerini Google izin mesajından yönetebilirsin. <a href="/gizlilik">Gizlilik politikası</a></p>
+    <div style="display:flex; gap:8px;">
+        <button type="button" id="pav-cookie-ok" style="padding:8px 20px; background:#fff; color:#000; border:0; border-radius:8px; font-size:0.8rem; font-weight:600; cursor:pointer;">Tamam</button>
+    </div>
+</div>
+<script nonce="">
+    document.getElementById('pav-cookie-ok')?.addEventListener('click', () => {
+        try { localStorage.setItem('pav_notice_20261004','1'); } catch {}
+        document.getElementById('cookie-banner').style.display = 'none';
+    });
+    try {
+        if(!localStorage.getItem('pav_notice_20261004')) {
+            document.getElementById('cookie-banner').style.display = 'block';
+        }
+    } catch(e) {
+        document.getElementById('cookie-banner').style.display = 'block';
+    }
+</script>
+<aside class="nx-notice nx-notice-lime" id="nx-notice" data-notice="844aaf419ceb" aria-label="Site bildirimi" hidden="">
+ <div class="nx-notice-card" role="status">
+  <span class="nx-notice-dot" aria-hidden="true"></span>
+  <p>PAVCRAFT artık iOS’ta! Üyeysen indir, hesabına tek seferlik +100 XP eklensin.</p>
+  <a href="/pavcraft-ios">İndir · +100 XP <span aria-hidden="true">→</span></a>  <button type="button" class="nx-notice-close" data-notice-close="" aria-label="Bildirimi küçült">×</button>
+ </div>
+ <button type="button" class="nx-notice-bell" data-notice-open="" aria-label="Bildirimi göster"><i class="fa-solid fa-bell" aria-hidden="true"></i><span aria-hidden="true"></span></button>
+</aside>
+<script nonce="" src="js/site-notice.js" defer=""></script>
+<main class="studio-home">
+<div class="pav-intro" id="labs">
+ <canvas class="lab-ribbon" aria-hidden="true"></canvas>
+ <div class="lab-lead">
+  <div class="lab-eyebrow"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-linecap="round" stroke-width="2" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"></path></svg>Yazılım ve oyun stüdyosu</div>
+  <h1>Fikrini kodla.<br><em>Oyununu</em> kur.</h1>
+  <p>Yapay zekâ destekli yazılım eğitimleriyle kendi oyunlarını ve web uygulamalarını geliştir.</p>
+  <div class="lab-actions">
+   <a href="/egitimler" class="lab-main" data-labs-cta="">Eğitimleri keşfet<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"></path></svg></a>
+   <a href="/#games"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h8c4 0 5 4 6 11 .4 3-2.4 4-4 2l-2-3H8l-2 3c-1.6 2-4.4 1-4-2C3 10 4 6 8 6Z"></path><path d="M6 11h4M8 9v4m7-1h.1M18 10h.1"></path></svg>Oyunları gör</a>
+  </div>
+  <div class="lab-shortcuts"><a href="/egitimler" hidden="" data-learn="">Eğitimler <span aria-hidden="true">↗</span></a><i hidden="" data-learn=""></i><a href="/prompt_lab">Prompt Lab <span aria-hidden="true">↗</span></a><i></i><a href="/custom_projects">Projemi anlat <span aria-hidden="true">↗</span></a></div>
+ </div>
+ <div class="lab-editor" role="region" aria-label="JavaScript oyun örneği">
+  <div class="lab-bar">
+   <div class="lab-dots" aria-hidden="true"><i></i><i></i><i></i></div><b>JS</b>oyun.js <span class="px-brand">/ Pavlov Labs</span>
+   <span class="lab-live" data-lab-state="">Önizleme</span>
+  </div>
+  <div class="lab-source" dir="ltr">
+   <div class="lab-line lab-hint"><span>// Değerleri değiştir, altınları topla</span></div>
+      <div class="lab-line"><span><b>const</b> hız <i>=</i> </span>
+    <span class="lab-number" data-lab-field="speed"><button type="button" aria-label="Hızı azalt" data-change="-1">−</button><output aria-label="hız">6</output><button type="button" aria-label="Hızı artır" data-change="1">+</button></span><i>;</i>
+   </div>
+      <div class="lab-line"><span><b>const</b> zıplama <i>=</i> </span>
+    <span class="lab-number" data-lab-field="jump"><button type="button" aria-label="Zıplamayı azalt" data-change="-1">−</button><output aria-label="zıplama">12</output><button type="button" aria-label="Zıplamayı artır" data-change="1">+</button></span><i>;</i>
+   </div>
+      <div class="lab-line"><span><b>const</b> renk <i>=</i> </span><span class="lab-hex">"<output id="lab-hex">#c6f24e</output>"</span><i>;</i>
+    <span class="lab-colors" role="group" aria-label="Karakterin rengi">
+     <button type="button" aria-label="Limon yeşili" aria-pressed="true" data-lab-color="#c6f24e"></button><button type="button" aria-label="Turkuaz" aria-pressed="false" data-lab-color="#5ce6ff"></button><button type="button" aria-label="Pembe" aria-pressed="false" data-lab-color="#ff7bb6"></button>    </span>
+   </div>
+  </div>
+  <button class="lab-playfield" type="button" aria-label="Zıpla ve altınları topla">
+   <canvas width="320" height="100" aria-hidden="true"></canvas>
+   <span class="lab-score"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 0h6v2h2v2h2v6h-2v2h-2v2H4v-2H2v-2H0V4h2V2h2Z" fill="#ffae18"></path><path d="M4 1h6v2h2v6h-2v2H4V9H2V3h2Z" fill="#ffea57"></path><path d="M6 3h2v6H6Z" fill="#ffac0d"></path></svg><span aria-label="Toplanan altın" id="lab-gold">00</span></span>
+  </button>
+  <div class="lab-toolbar">
+   <button type="button" data-lab-pause="" aria-label="Duraklat" title="Duraklat"><svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M4 3h4v14H4zm8 0h4v14h-4Z"></path></svg></button>
+   <button type="button" data-lab-reset="" aria-label="Değerleri ve oyunu sıfırla" title="Sıfırla"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6"></path></svg></button>
+   <button type="button" data-lab-download="" aria-label="Oyun kodunu HTML dosyası olarak indir" title="Kodu indir" hidden=""><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg><span>Kodu indir</span></button>
+   <button type="button" data-lab-jump="" aria-keyshortcuts="Space"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M10 17V4m-6 6 6-6 6 6"></path></svg>Zıpla <kbd>Boşluk</kbd></button>
+  </div>
+  <noscript><p>Canlı oyun örneği için JavaScript’i aç.</p></noscript>
+ </div>
+</div>
+<div class="px-hub" hidden="" data-px-scope="guest">
+ <button type="button" class="px-person" data-open-profile="" aria-haspopup="dialog">
+  <span class="px-portrait" data-portrait=""></span>
+  <span><b data-nick="">Atölyem</b><small data-level=""></small></span>
+ </button>
+ <button type="button" class="px-today" data-open-profile="" aria-haspopup="dialog">
+  <span class="px-daily-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12v5c0 5-3 8-6 8S6 13 6 8zm0 2H2c0 5 2 7 5 7m11-7h4c0 5-2 7-5 7m-5 4v5m-5 0h10"></path></svg>Günün görevleri</span>
+  <span data-next-task=""></span>
+  <span class="px-steps" aria-hidden="true"><i></i><i></i><i></i></span><b data-total=""></b><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg> </button>
+</div>
+<section class="pav-feature" aria-label="Öne çıkan oyunlar" aria-roledescription="Oyun vitrini">
+ <div aria-live="polite" aria-atomic="true">
+   <article class="pav-slide" id="pav-slide-0" aria-labelledby="pav-title-0">
+   <img class="pav-art" src="images/pavheist.webp" width="960" height="540" alt="" fetchpriority="high">
+   <div class="pav-copy">
+    <div class="pav-label"><span>YENİ</span>Açık dünya</div>
+    <h2 id="pav-title-0">PAVHEIST</h2>
+    <p>Duru ve Aras’la kayıp film makarasını bul, Mercan’ın son vapuruna yetiş.</p>
+    <div class="pav-actions">
+     <a class="pav-start" href="/oyun/pavheist/" aria-label="PAVHEIST oyna"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4 3a1 1 0 0 1 1.6-.85l11.6 7a1 1 0 0 1 0 1.7l-11.6 7A1 1 0 0 1 4 17Z" fill="currentColor"></path></svg>Hemen oyna</a>
+     <button class="pav-guide" type="button" hidden="" data-pav-help="0" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.6v.2"></path></svg>Nasıl oynanır?</button>
+    </div>
+    <div class="pav-device"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"></rect><path d="M8 21h8m-4 0v-3"></path></svg>Bilgisayar · Klavye ve fare</div>
+    <button type="button" data-show-film="pavheist" hidden=""><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M10 9l5 3-5 3Z"></path></svg>Oynanış videosu</button>
+   </div>
+  </article>
+   <article class="pav-slide" id="pav-slide-1" aria-labelledby="pav-title-1" hidden="">
+   <img class="pav-art" src="images/pavdrop.webp" width="960" height="540" alt="" fetchpriority="low">
+   <div class="pav-copy">
+    <div class="pav-label"><span>YENİ</span>Battle Royale</div>
+    <h2 id="pav-title-1">PAVDROP</h2>
+    <p>Kor Adası’na süzül, kaynak topla ve 19 bota karşı son ayakta kalan ol.</p>
+    <div class="pav-actions">
+     <a class="pav-start" href="/oyun/pavheist/royale/" aria-label="PAVDROP oyna"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4 3a1 1 0 0 1 1.6-.85l11.6 7a1 1 0 0 1 0 1.7l-11.6 7A1 1 0 0 1 4 17Z" fill="currentColor"></path></svg>Hemen oyna</a>
+     <button class="pav-guide" type="button" hidden="" data-pav-help="1" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.6v.2"></path></svg>Nasıl oynanır?</button>
+    </div>
+    <div class="pav-device"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"></rect><path d="M8 21h8m-4 0v-3"></path></svg>Bilgisayar · Klavye ve fare</div>
+    <button type="button" data-show-film="pavdrop" hidden=""><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M10 9l5 3-5 3Z"></path></svg>Oynanış videosu</button>
+   </div>
+  </article>
+   <article class="pav-slide" id="pav-slide-2" aria-labelledby="pav-title-2" hidden="">
+   <img class="pav-art" src="images/pavorant.webp" width="960" height="540" alt="" fetchpriority="low">
+   <div class="pav-copy">
+    <div class="pav-label"><span>YENİ</span>Taktik FPS</div>
+    <h2 id="pav-title-2">PAVORANT</h2>
+    <p>Ajanını seç, 5’e 5 bot maçında takımınla bölgeyi kontrol et.</p>
+    <div class="pav-actions">
+     <a class="pav-start" href="/oyun/pavorant/game/" aria-label="PAVORANT oyna"><svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M4 3a1 1 0 0 1 1.6-.85l11.6 7a1 1 0 0 1 0 1.7l-11.6 7A1 1 0 0 1 4 17Z" fill="currentColor"></path></svg>Hemen oyna</a>
+     <button class="pav-guide" type="button" hidden="" data-pav-help="2" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 7.6v.2"></path></svg>Nasıl oynanır?</button>
+    </div>
+    <div class="pav-device"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="20" height="14" rx="2"></rect><path d="M8 21h8m-4 0v-3"></path></svg>Bilgisayar · Klavye ve fare</div>
+    <button type="button" data-show-film="pavorant" hidden=""><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z M10 9l5 3-5 3Z"></path></svg>Oynanış videosu</button>
+   </div>
+  </article>
+  </div>
+ <div class="pav-switch" hidden="">
+   <div role="group" aria-label="Vitrindeki oyunu seç">
+         <button type="button" aria-label="PAVHEIST" aria-controls="pav-slide-0" aria-pressed="true" data-pav-slide="0"><span></span></button>
+         <button type="button" aria-label="PAVDROP" aria-controls="pav-slide-1" aria-pressed="false" data-pav-slide="1"><span></span></button>
+         <button type="button" aria-label="PAVORANT" aria-controls="pav-slide-2" aria-pressed="false" data-pav-slide="2"><span></span></button>
+       </div>
+      <button type="button" class="pav-arrow" data-pav-step="-1" aria-label="Önceki oyun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>
+      <button type="button" class="pav-arrow" data-pav-step="1" aria-label="Sonraki oyun"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg></button>
+    </div>
+</section>
+<dialog class="pav-help" id="pav-help-0" aria-labelledby="pav-help-title-0">
+ <div class="pav-help-head">
+  <div><small>Son Seans</small><h2 id="pav-help-title-0">PAVHEIST</h2></div>
+  <form method="dialog"><button aria-label="Kapat" autofocus="">×</button></form>
+ </div>
+ <p>İki karakter arasında geçiş yap, Mercan’ı keşfet veya Kıyı Turu’nda zamana karşı yarış.</p>
+ <dl>  <div><dt><kbd>W A S D</kbd></dt><dd>Hareket et</dd></div>
+   <div><dt><kbd>E</kbd></dt><dd>Etkileşime gir veya araca bin</dd></div>
+   <div><dt><kbd>Tab</kbd></dt><dd>Yaya olarak karakter değiştir</dd></div>
+   <div><dt><kbd>M</kbd></dt><dd>Haritayı aç</dd></div>
+   <div><dt><kbd>K</kbd></dt><dd>Telefonu aç</dd></div>
+   <div><dt><kbd>H</kbd></dt><dd>Ayarlar ve kontroller</dd></div>
+ </dl>
+ <p>WebGL 2 destekli bir bilgisayar tarayıcısı, klavye ve fare gerekir. Ayarların bu tarayıcıda saklanır.</p>
+ <div class="pav-actions"><a href="/oyun/pavheist/" class="pav-start">Oyuna gir</a><button type="button" class="pav-guide" data-pav-copy="">Bağlantıyı kopyala</button></div>
+ <input type="text" readonly="" hidden="" aria-label="Oyun bağlantısı">
+</dialog>
+<dialog class="pav-help" id="pav-help-1" aria-labelledby="pav-help-title-1">
+ <div class="pav-help-head">
+  <div><small>Kor Adası</small><h2 id="pav-help-title-1">PAVDROP</h2></div>
+  <form method="dialog"><button aria-label="Kapat" autofocus="">×</button></form>
+ </div>
+ <p>Kervan’dan atla, sığınağını inşa et ve daralan çemberin içinde kal. Gök Parkuru’nda kendi rekorunu geç.</p>
+ <dl>  <div><dt><kbd>Boşluk</kbd></dt><dd>Atla veya kanadı aç</dd></div>
+   <div><dt><kbd>W A S D</kbd></dt><dd>Hareket et</dd></div>
+   <div><dt><kbd>E</kbd></dt><dd>Sandık aç</dd></div>
+   <div><dt><kbd>Z X V</kbd></dt><dd>Duvar, rampa veya zemin seç</dd></div>
+   <div><dt><kbd>M</kbd></dt><dd>Haritayı aç</dd></div>
+   <div><dt><kbd>H</kbd></dt><dd>Ayarlar ve kontroller</dd></div>
+ </dl>
+ <p>WebGL 2 destekli bir bilgisayar tarayıcısı, klavye ve fare gerekir. Ayarların bu tarayıcıda saklanır.</p>
+ <div class="pav-actions"><a href="/oyun/pavheist/royale/" class="pav-start">Oyuna gir</a><button type="button" class="pav-guide" data-pav-copy="">Bağlantıyı kopyala</button></div>
+ <input type="text" readonly="" hidden="" aria-label="Oyun bağlantısı">
+</dialog>
+<dialog class="pav-help" id="pav-help-2" aria-labelledby="pav-help-title-2">
+ <div class="pav-help-head">
+  <div><small>Alan Hâkimiyeti</small><h2 id="pav-help-title-2">PAVORANT</h2></div>
+  <form method="dialog"><button aria-label="Kapat" autofocus="">×</button></form>
+ </div>
+ <p>Botlarla 5’e 5 maçta bölgeyi tut ve 60 puana ulaş. Serbest keşif için lobiden Sedef Adası’na geç.</p>
+ <dl>  <div><dt><kbd>W A S D</kbd></dt><dd>Hareket et</dd></div>
+   <div><dt><kbd>Fare</kbd></dt><dd>Etrafa bak</dd></div>
+   <div><dt><kbd>Boşluk</kbd></dt><dd>Zıpla</dd></div>
+   <div><dt><kbd>Lobi</kbd></dt><dd>Ajanı, haritayı ve maç ayarlarını seç</dd></div>
+   <div><dt><kbd>Kontroller</kbd></dt><dd>Lobide tüm tuşları görüntüle</dd></div>
+ </dl>
+ <p>WebGL 2 destekli bir bilgisayar tarayıcısı, klavye ve fare gerekir. Ayarların bu tarayıcıda saklanır.</p>
+ <div class="pav-actions"><a href="/oyun/pavorant/game/" class="pav-start">Oyuna gir</a><button type="button" class="pav-guide" data-pav-copy="">Bağlantıyı kopyala</button></div>
+ <input type="text" readonly="" hidden="" aria-label="Oyun bağlantısı">
+</dialog>
+<section class="studio-section" id="games" tabindex="-1" aria-labelledby="pav-catalog">
+ <header class="pav-heading">
+  <h2 id="pav-catalog">Oyun kütüphanesi <span aria-live="polite" aria-atomic="true" id="pav-count">13</span></h2>
+  <a href="/leaderboard"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3h12v5c0 5-3 8-6 8S6 13 6 8zm0 2H2c0 5 2 7 5 7m11-7h4c0 5-2 7-5 7m-5 4v5m-5 0h10"></path></svg>Skor tablosu</a>
+ </header>
+ <div class="pav-tools" hidden="">
+  <div class="pav-filters" role="group" aria-label="Oyunları filtrele">
+     <button type="button" data-pav-filter="all" aria-pressed="true" aria-controls="pav-list">Tümü</button>
+     <button type="button" data-pav-filter="pc" aria-pressed="false" aria-controls="pav-list">Yeni</button>
+     <button type="button" data-pav-filter="web" aria-pressed="false" aria-controls="pav-list">Tarayıcı</button>
+     <button type="button" data-pav-filter="app" aria-pressed="false" aria-controls="pav-list">iOS</button>
+     <button type="button" data-pav-filter="fav" aria-pressed="false" aria-controls="pav-list"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg>Favoriler</button>
+     <button type="button" data-pav-filter="last" aria-pressed="false" aria-controls="pav-list"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2"></path></svg>Son açılanlar</button>
+    </div>
+  <label class="pav-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="7"></circle><path d="m15 15 6 6"></path></svg><input type="search" maxlength="70" placeholder="Oyun ara" aria-label="Oyun ara" aria-controls="pav-list"></label>
+ </div>
+ <div class="studio-game-grid" id="pav-list">
+   <article class="pav-tile" data-slug="pavheist" data-pav-kind="pc" data-search="PAVHEIST Açık dünya Son Seans">
+  <a class="studio-game" href="/oyun/pavheist/">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavheist.webp" alt="" width="960" height="540"><span class="pav-new">YENİ</span></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PAVHEIST</h3><span>Açık dünya</span></div>
+     <p>Duru ve Aras’la kayıp film makarasını bul, Mercan’ın son vapuruna yetiş.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8m-4 0v-4"></path>
+             </svg>Bilgisayar · Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PAVHEIST favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PAVHEIST detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="pavdrop" data-pav-kind="pc" data-search="PAVDROP Battle Royale Kor Adası">
+  <a class="studio-game" href="/oyun/pavheist/royale/">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavdrop.webp" alt="" width="960" height="540"><span class="pav-new">YENİ</span></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PAVDROP</h3><span>Battle Royale</span></div>
+     <p>Kor Adası’na süzül, kaynak topla ve 19 bota karşı son ayakta kalan ol.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8m-4 0v-4"></path>
+             </svg>Bilgisayar · Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PAVDROP favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PAVDROP detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="pavorant" data-pav-kind="pc" data-search="PAVORANT Taktik FPS Alan Hâkimiyeti">
+  <a class="studio-game" href="/oyun/pavorant/game/">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavorant.webp" alt="" width="960" height="540"><span class="pav-new">YENİ</span></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PAVORANT</h3><span>Taktik FPS</span></div>
+     <p>Ajanını seç, 5’e 5 bot maçında takımınla bölgeyi kontrol et.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8m-4 0v-4"></path>
+             </svg>Bilgisayar · Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PAVORANT favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PAVORANT detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="pavnite" data-pav-kind="web" data-search="PAVNITE Hayatta kalma ">
+  <a class="studio-game" href="/pavnite">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavnite-cover-1200.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PAVNITE</h3><span>Hayatta kalma</span></div>
+     <p>Ganimet topla, inşa et ve adadaki botlara karşı hayatta kal.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="M2 9h20M6 6.5h.2m3 0h.2"></path>
+             </svg>Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PAVNITE favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PAVNITE detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="nosignal" data-pav-kind="app" data-search="NO SIGNAL iOS · Macera ">
+  <a class="studio-game is-app" href="https://apps.apple.com/tr/app/no-signal-mesaj%C4%B1n-kayna%C4%9F%C4%B1/id6820775785?l=tr" target="_blank" rel="noopener noreferrer">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/nosignal.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>NO SIGNAL</h3><span>iOS · Macera</span></div>
+     <p>Sığınağı ayakta tut, sinyali sorgula. Kime güveneceğine sen karar ver.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M11 18h2"></path>
+             </svg>App Store</span>
+      <strong>İndir<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="NO SIGNAL favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="NO SIGNAL detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="blokzindan" data-pav-kind="app" data-search="Blok Zindan iOS · Aksiyon RPG ">
+  <a class="studio-game is-app" href="https://apps.apple.com/tr/app/blok-zindan-aksiyon-rpg/id6817306734" target="_blank" rel="noopener noreferrer">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/blokzindan.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>Blok Zindan</h3><span>iOS · Aksiyon RPG</span></div>
+     <p>Kahramanını seç, zindanları keşfet ve kendi macerana başla.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M11 18h2"></path>
+             </svg>App Store</span>
+      <strong>İndir<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="Blok Zindan favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="Blok Zindan detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="pavcraft" data-pav-kind="app" data-search="PAVCRAFT iOS iOS · Blok macera ">
+  <a class="studio-game is-app" href="/pavcraft-ios" target="_blank" rel="noopener noreferrer">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavcraft.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PAVCRAFT iOS</h3><span>iOS · Blok macera</span></div>
+     <p>Blok dünyan artık iPhone ve iPad’de. Üyeler indirirken tek seferlik +100 XP kazanır.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M11 18h2"></path>
+             </svg>App Store</span>
+      <strong>İndir<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PAVCRAFT iOS favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PAVCRAFT iOS detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="pavrocket" data-pav-kind="web" data-search="PAVROCKET Arena ">
+  <a class="studio-game" href="/pavrocket">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavrocket.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PAVROCKET</h3><span>Arena</span></div>
+     <p>Arabanı hızlandır, topun peşine düş ve arenada golünü at.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="M2 9h20M6 6.5h.2m3 0h.2"></path>
+             </svg>Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PAVROCKET favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PAVROCKET detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="pavoguns-2" data-pav-kind="web" data-search="PAVOGUNS 2 Taktik FPS ">
+  <a class="studio-game" href="/pavoguns-2">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavoguns-2.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PAVOGUNS 2</h3><span>Taktik FPS</span></div>
+     <p>Ekipmanını seç ve botlara karşı taktik operasyonlara katıl.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="M2 9h20M6 6.5h.2m3 0h.2"></path>
+             </svg>Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PAVOGUNS 2 favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PAVOGUNS 2 detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="pavrerria" data-pav-kind="web" data-search="PAVRERRIA 2D macera ">
+  <a class="studio-game" href="/pavrerria">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavrerria.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PAVRERRIA</h3><span>2D macera</span></div>
+     <p>Kaz, üret ve ufkun altındaki dünyayı kendi temponda keşfet.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="M2 9h20M6 6.5h.2m3 0h.2"></path>
+             </svg>Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PAVRERRIA favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PAVRERRIA detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="pavongus" data-pav-kind="web" data-search="PAVONGUS Uzay macerası ">
+  <a class="studio-game" href="/pavongus">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavongus.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PAVONGUS</h3><span>Uzay macerası</span></div>
+     <p>Botlarla uzay görevlerine katıl. Çevrimiçi odalar bakımda.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="M2 9h20M6 6.5h.2m3 0h.2"></path>
+             </svg>Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PAVONGUS favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PAVONGUS detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="pavai-royale" data-pav-kind="web" data-search="PavAI Royale Strateji ">
+  <a class="studio-game" href="/pavai-royale/">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/pavai-royale.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>PavAI Royale</h3><span>Strateji</span></div>
+     <p>Kartlarını seç, arenadaki rakibine karşı stratejini kur.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="M2 9h20M6 6.5h.2m3 0h.2"></path>
+             </svg>Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="PavAI Royale favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="PavAI Royale detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+   <article class="pav-tile" data-slug="paveometry" data-pav-kind="web" data-search="Paveometry Ritim ">
+  <a class="studio-game" href="/paveometry/">
+    <div class="studio-game-cover"><img loading="lazy" decoding="async" src="images/paveometry.webp" alt="" width="960" height="540"></div>
+    <div class="studio-game-content">
+     <div class="pav-title"><h3>Paveometry</h3><span>Ritim</span></div>
+     <p>Engelleri aş, ritmi yakala ve kendi en iyi skorunu geç.</p>
+     <div class="studio-game-meta">
+      <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <rect x="2" y="4" width="20" height="16" rx="3"></rect><path d="M2 9h20M6 6.5h.2m3 0h.2"></path>
+             </svg>Tarayıcı</span>
+      <strong>Oyna<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10h14m-6-6 6 6-6 6"></path></svg></strong>
+     </div>
+    </div>
+  </a>
+  <button hidden="" type="button" class="px-heart px-icon" aria-pressed="false" aria-label="Paveometry favorilere ekle"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+  <button hidden="" type="button" class="px-details-btn" aria-haspopup="dialog" aria-label="Paveometry detayları"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 11v5M12 7.5v.3"></path></svg><span>Detaylar</span></button>
+  </article>
+  </div>
+ <div id="pav-empty" hidden=""><p>Bu aramaya uygun oyun bulunamadı.</p><button type="button">Tüm oyunları göster</button></div>
+</section>
+
+<dialog id="pav-studio" aria-label="Pavlov Labs kod editörü"></dialog>
+<dialog id="px-profile" class="px-dialog" aria-labelledby="px-profile-title">
+ <div class="px-profile-top">
+  <button type="button" data-close="" class="px-icon" aria-label="Kapat" autofocus=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+  <span class="px-kicker">PAVLOV LABS</span>
+  <div class="px-user">
+   <span class="px-portrait" data-portrait=""></span>
+   <div><h2 id="px-profile-title" data-nick="">Atölyem</h2><p data-level=""></p></div>
+   <button type="button" class="px-icon" data-edit-profile="" aria-label="Atölye profilini düzenle" aria-expanded="false" aria-controls="px-settings"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m15 5 4 4m-16 12 5-1 13-13a2 2 0 0 0 0-3l-1-1a2 2 0 0 0-3 0L4 16l-1 5Z"></path></svg></button>
+  </div>
+  <form id="px-settings" hidden="">
+   <label for="px-name">Atölye adı</label>
+   <div><input id="px-name" maxlength="22" autocomplete="off" placeholder="Atölyem"><button class="px-primary">Kaydet</button></div>
+   <fieldset><legend>Avatar</legend><div class="px-avatars"></div></fieldset>
+   <fieldset><legend>Vurgu rengi</legend><div class="px-palette"></div></fieldset>
+  </form>
+ </div>
+ <div class="px-profile-body">
+  <div class="px-line"><h3>Günün görevleri</h3><span data-total=""></span></div>
+  <div id="px-missions"></div>
+  <div class="px-line"><h3>Rozetler</h3><span id="px-earned"></span></div>
+  <div id="px-badges"></div>
+  <p class="px-note" id="px-save-note">Profil, favoriler ve atölye puanları bu tarayıcıda saklanır. Hesap XP’n ayrı tutulur.</p>
+ </div>
+</dialog>
+<dialog id="px-details" class="px-dialog" aria-labelledby="px-detail-name">
+ <button type="button" data-close="" class="px-icon" aria-label="Kapat" autofocus=""><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"></path></svg></button>
+ <div class="px-detail-grid">
+  <div class="px-artwork">
+   <div class="px-media"><img alt="" id="px-picture"><video controls="" muted="" playsinline="" preload="none" hidden="" aria-label="Sessiz oynanış videosu"></video></div>
+   <div class="px-strip" role="group" aria-label="Görseller ve video">
+    <button type="button" data-media="0" aria-label="Kapak görseli"><img alt=""></button>
+    <button type="button" data-media="3" aria-label="Oynanış videosu"><img alt=""><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M6 3v18l15-9Z"></path></svg></button>
+    <button type="button" data-media="1" aria-label="Oyun içi görüntü 1"><img alt=""></button>
+    <button type="button" data-media="2" aria-label="Oyun içi görüntü 2"><img alt=""></button>
+   </div>
+   <button class="px-lesson" type="button" data-open-studio="runner">
+    <span class="px-lesson-mark"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m6 7-5 5 5 5m12-10 5 5-5 5M14 4l-4 16"></path></svg></span>
+    <span><small>PAVLOV LABS</small><b></b></span><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="m9 5 7 7-7 7"></path></svg>   </button>
+  </div>
+  <div class="px-overview">
+   <p class="px-kicker" id="px-kind"></p>
+   <h2 id="px-detail-name"></h2>
+   <p id="px-goal"></p>
+   <div class="px-buttons">
+    <a class="px-primary" id="px-play"></a>
+    <button type="button" class="px-icon px-heart" aria-label="Favorilere ekle" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M20.8 5.6a5.4 5.4 0 0 0-7.7 0L12 6.7l-1.1-1.1a5.4 5.4 0 0 0-7.7 7.7L12 22l8.8-8.7a5.4 5.4 0 0 0 0-7.7Z"></path></svg></button>
+    <button type="button" class="px-icon" data-copy-detail="" title="Detay bağlantısını kopyala" aria-label="Detay bağlantısını kopyala"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M9 14H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v3M11 9h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"></path></svg></button>
+   </div>
+   <input class="px-manual" readonly="" hidden="" aria-label="Detay bağlantısı">
+   <p id="px-feedback" class="pav-sr" role="status"></p>
+   <h3>İpuçları</h3><ul id="px-tips"></ul>
+   <h3 id="px-control-title">Kontroller</h3><dl id="px-controls"></dl>
+  </div>
+ </div>
+</dialog>
+<div class="px-toast" role="status" hidden=""></div>
+<section class="studio-section" id="projects"><header class="studio-heading nx-reveal"><div><span class="nx-index"><b>02</b> / STÜDYO</span><h2>Fikirler, <em>çalışan projelere</em> dönüşür.</h2><p>Oyunlarımızı incele, araçları keşfet veya kendi projen için bir talep oluştur.</p></div><a href="/custom_projects">Birlikte geliştirelim ↗</a></header><div class="studio-project-grid" data-nx-stagger="">
+<a class="studio-project nx-spot" href="#games"><img src="images/pavrocket.webp" loading="lazy" decoding="async" width="960" height="540" alt="PAVROCKET arena"><div><span class="studio-chip">OYUN GELİŞTİRME</span><h3>Oynamak için bir tık.</h3><p>Arena, hayatta kalma, keşif ve ritim. Tarayıcından açılan oyun dünyalarımızı keşfet.</p><span class="studio-project-footer">Oyun kataloğu <span>↗</span></span></div></a>
+<a class="studio-project nx-spot" href="/ai_portal"><img src="images/feature-ai-neon.webp" loading="lazy" decoding="async" width="1440" height="956" alt="Yapay zeka ve geliştirme araçları"><div><span class="studio-chip">YAPAY ZEKA</span><h3>Üretmenin başka bir yolu.</h3><p>AI portalı ve Prompt Lab üzerinden geliştirme araçlarına, örneklere ve kaynaklara ulaş.</p><span class="studio-project-footer">Araçları incele <span>↗</span></span></div></a>
+<a class="studio-project nx-spot" href="/custom_projects"><img src="images/projects-neon.webp" loading="lazy" decoding="async" width="1440" height="956" alt="Yazılım proje stüdyosu"><div><span class="studio-chip">ÖZEL PROJELER</span><h3>Sıradaki fikir seninki.</h3><p>Web sitesi, oyun, Discord botu veya otomasyon. İhtiyacını anlat, talebinin durumunu hesabından takip et.</p><span class="studio-project-footer">Proje talebi oluştur <span>↗</span></span></div></a>
+</div></section>
+<section class="studio-section" id="pricing"><header class="studio-heading nx-reveal"><div><span class="nx-index"><b>03</b> / ÖĞREN VE ÜRET</span><h2>Bir sonraki adımın <em>burada.</em></h2></div><a href="/egitimler">Eğitimleri incele ↗</a></header><div class="studio-tools" data-nx-stagger=""><article class="studio-panel nx-spot"><i class="studio-large-icon fa-solid fa-code" aria-hidden="true"></i><h2>Sadece izleme.<br><em>Kendin geliştir.</em></h2><p>Yazılım geliştirme, oyun modlama ve yapay zeka eğitimleriyle kendi projelerin üzerinde çalış. Kataloğu ve hesabındaki eğitimleri tek yerden takip et.</p><a href="/egitimler" class="btn-solid">Eğitim kataloğu ↗</a></article><article class="studio-panel nx-spot"><i class="studio-large-icon fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><h2>Keşfedecek<br><em>daha çok şey var.</em></h2><p>Ücretsiz yöntemler, geliştirme kaynakları ve Prompt Lab. İşine uygun aracı bul, üretimine devam et.</p><div class="studio-actions"><a href="/ucretsiz_yontemler" class="btn-outline">Ücretsiz kaynaklar</a><a href="/prompt_lab" class="btn-outline">Prompt Lab ↗</a></div></article></div></section>
+<section class="studio-community nx-reveal" aria-labelledby="studio-reviews-title"><header><span class="nx-index"><b>04</b> / STÜDYODAN NOTLAR</span><h2 id="studio-reviews-title">Keşfet, öğren, <em>geliştir.</em></h2><p>Burada yapabileceklerini incele ve kendi projenle başla.</p></header><div class="marquee-track"><div class="marquee-card"><div class="mc-user"><div class="mc-avatar"><i class="fa-solid fa-gamepad" aria-hidden="true"></i></div><div><h4>Oyun kütüphanesi</h4><span>Tarayıcı oyunları</span></div></div><p class="mc-quote">Arena, keşif ve ritim oyunlarını ana sayfadaki oyun kütüphanesinden açabilirsin. Her oyunun açıklaması ve bağlantısı kendi kartında yer alır.</p></div><div class="marquee-card"><div class="mc-user"><div class="mc-avatar"><i class="fa-solid fa-code" aria-hidden="true"></i></div><div><h4>Geliştirme rehberleri</h4><span>Adım adım öğren</span></div></div><p class="mc-quote">Kendi uygulamanda girdi doğrulama, test ve hata ayıklama çalış. Herkese açık temel dersler ile üyelik gerektiren uygulamalar eğitim sayfasında ayrılır.</p></div><div class="marquee-card"><div class="mc-user"><div class="mc-avatar"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></div><div><h4>Prompt Lab</h4><span>Görevini açık tanımla</span></div></div><p class="mc-quote">Projenin amacını, kapsamını ve kabul ölçütlerini yaz. AI çıktısını örnek verilerle kontrol et, gizli anahtarlarını ve kullanıcı bilgilerini paylaşma.</p></div><div class="marquee-card"><div class="mc-user"><div class="mc-avatar"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></div><div><h4>Proje talepleri</h4><span>Fikrini somutlaştır</span></div></div><p class="mc-quote">Web sitesi, oyun veya otomasyon için ihtiyacını anlat. Kapsam, teslim ve bakım koşullarını işe başlamadan önce netleştir.</p></div><div class="marquee-card" aria-hidden="true"><div class="mc-user"><div class="mc-avatar"><i class="fa-solid fa-gamepad" aria-hidden="true"></i></div><div><h4>Oyun kütüphanesi</h4><span>Tarayıcı oyunları</span></div></div><p class="mc-quote">Arena, keşif ve ritim oyunlarını ana sayfadaki oyun kütüphanesinden açabilirsin. Her oyunun açıklaması ve bağlantısı kendi kartında yer alır.</p></div><div class="marquee-card" aria-hidden="true"><div class="mc-user"><div class="mc-avatar"><i class="fa-solid fa-code" aria-hidden="true"></i></div><div><h4>Geliştirme rehberleri</h4><span>Adım adım öğren</span></div></div><p class="mc-quote">Kendi uygulamanda girdi doğrulama, test ve hata ayıklama çalış. Herkese açık temel dersler ile üyelik gerektiren uygulamalar eğitim sayfasında ayrılır.</p></div><div class="marquee-card" aria-hidden="true"><div class="mc-user"><div class="mc-avatar"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></div><div><h4>Prompt Lab</h4><span>Görevini açık tanımla</span></div></div><p class="mc-quote">Projenin amacını, kapsamını ve kabul ölçütlerini yaz. AI çıktısını örnek verilerle kontrol et, gizli anahtarlarını ve kullanıcı bilgilerini paylaşma.</p></div><div class="marquee-card" aria-hidden="true"><div class="mc-user"><div class="mc-avatar"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></div><div><h4>Proje talepleri</h4><span>Fikrini somutlaştır</span></div></div><p class="mc-quote">Web sitesi, oyun veya otomasyon için ihtiyacını anlat. Kapsam, teslim ve bakım koşullarını işe başlamadan önce netleştir.</p></div></div><div class="studio-community-controls"><button type="button" data-review-pause="" aria-pressed="false">Hareketi durdur</button></div></section>
+<section class="studio-section nx-faq" id="sss" aria-labelledby="nx-faq-title">
+  <aside class="nx-faq-side nx-reveal">
+    <span class="nx-index"><b>05</b> / SSS</span>
+    <h2 id="nx-faq-title">Aklına takılan <em>her şey.</em></h2>
+    <p>Eğitimler, hesap, ödeme ve topluluk hakkında en çok sorulanlar. Cevabını bulamazsan ekip bir mesaj uzağında.</p>
+    <div class="nx-faq-help nx-spot">
+      <strong>Hâlâ sorun mu var?</strong>
+      <small>Discord destek kanalında ekip ve topluluk sana yardımcı olur.</small>
+      <div class="studio-actions"><a class="btn-solid" href="https://discord.gg/ytpavlov" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord" aria-hidden="true"></i> Discord'a sor</a><a class="btn-outline" href="/support">Destek talebi</a></div>
+    </div>
+  </aside>
+  <div class="nx-faq-main nx-reveal">
+    <div class="nx-faq-filters" role="group" aria-label="Soru kategorisi"><button type="button" data-faq-filter="all" aria-pressed="true">Tümü</button><button type="button" data-faq-filter="genel" aria-pressed="false">Genel</button><button type="button" data-faq-filter="egitim" aria-pressed="false">Eğitimler</button><button type="button" data-faq-filter="hesap" aria-pressed="false">Hesap</button><button type="button" data-faq-filter="odeme" aria-pressed="false">Ödeme</button></div>
+    <div class="nx-faq-list">
+      <details class="nx-faq-item" data-cat="genel"><summary><span class="nx-faq-n">01</span><span class="nx-faq-q">YTPAVLOV sistemleri güvenli mi?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Altyapıda hazırlanmış sorgular, CSRF doğrulaması, çıktı kaçışlama ve erişim kontrolleri kullanılır. Parolalar tek yönlü olarak hashlenir; özel hesap ve eğitim verileri yalnız yetkili oturumlara gösterilir.</p></div></details>
+      <details class="nx-faq-item" data-cat="genel"><summary><span class="nx-faq-n">02</span><span class="nx-faq-q">Yardıma ihtiyacım olduğunda ne yapabilirim?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Discord sunucumuzdaki 22.000+ kişilik topluluğun destek kanalından veya site üzerinden ticket açarak teknik ekibe ulaşabilirsin. Aklına takılan her soruyu Discord destek odasında sorabilirsin.</p></div></details>
+      <details class="nx-faq-item" data-cat="genel"><summary><span class="nx-faq-n">03</span><span class="nx-faq-q">Özel yazılım veya AI projesi yaptırabilir miyim?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Evet. Web sitesi, Discord botu, FiveM/MTA script'i ve yapay zeka entegrasyonu gibi özel projeler için Özel Projeler sayfasından talep oluşturabilirsin. Ekibimiz talebini inceleyip fiyat teklifiyle döner.</p></div></details>
+      <details class="nx-faq-item" data-cat="genel"><summary><span class="nx-faq-n">04</span><span class="nx-faq-q">Site seviyeleri nasıl çalışıyor?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Hesabınla sitede ve XP destekli oyunlarda aktif vakit geçirdikçe XP kazanırsın. Aktif geçen her dakika 1 XP, günlük giriş 5 XP. Seviyen profilinde, menüde ve skor tablosunda görünür; seviye atladığında ekranda bildirim çıkar.</p></div></details>
+      <details class="nx-faq-item" data-cat="egitim"><summary><span class="nx-faq-n">05</span><span class="nx-faq-q">Eğitimlere ne kadar süre erişebilirim?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Erişim koşulları eğitim paketine ve üyelik seviyesine göre değişir. Gerekli seviyeyi eğitim kartında görebilirsin. Süreli üyelik içerikleri için aktif üyelik gerekir; erişim durumunu panelinden kontrol edebilirsin.</p></div></details>
+      <details class="nx-faq-item" data-cat="egitim"><summary><span class="nx-faq-n">06</span><span class="nx-faq-q">İlk defa sunucu açıyorum, bu sistemi kullanabilir miyim?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Evet. Eğitimler sıfırdan ileri seviyeye tasarlandı; kodlama bilgin olmasa bile yönergeleri izleyerek sunucunu açabilirsin.</p></div></details>
+      <details class="nx-faq-item" data-cat="egitim"><summary><span class="nx-faq-n">07</span><span class="nx-faq-q">Eğitim videoları hangi seviyeye hitap ediyor?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Sıfırdan ileri seviyeye. Kurulumdan yayına alma aşamasına kadar her adım ekran kaydıyla anlatılır; hazır dosyalar ve promptlar da paketlere dahildir.</p></div></details>
+      <details class="nx-faq-item" data-cat="egitim"><summary><span class="nx-faq-n">08</span><span class="nx-faq-q">Sertifika veriyor musunuz?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Evet. Tamamladığın eğitimler için hesabına özel PDF sertifika tanımlanabilir ve panelinden güvenli şekilde indirebilirsin.</p></div></details>
+      <details class="nx-faq-item" data-cat="hesap"><summary><span class="nx-faq-n">09</span><span class="nx-faq-q">YouTube Katıl üyeliğimi siteye nasıl bağlarım?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Giriş yaptıktan sonra panelindeki "YT Katıl Seviyesi" sekmesinden YouTube kullanıcı adını ve üyelik kanıtı ekran görüntünü gönder. Yönetici onayından sonra seviyene uygun ayrıcalıklar hesabına açılır.</p></div></details>
+      <details class="nx-faq-item" data-cat="hesap"><summary><span class="nx-faq-n">10</span><span class="nx-faq-q">Discord hesabımı bağlamak zorunda mıyım?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Zorunlu değil ama önerilir. Discord bağlantısıyla onaylanan Katıl seviyene uygun roller sunucuda otomatik eşitlenir, sana özel duyuru ve kaynaklara erişirsin.</p></div></details>
+      <details class="nx-faq-item" data-cat="hesap"><summary><span class="nx-faq-n">11</span><span class="nx-faq-q">Hesabımın güvenliği için ne yapmalıyım?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Güçlü ve benzersiz bir şifre kullan, kimseyle paylaşma. Şifreni panelindeki Hesap Ayarları bölümünden değiştirebilirsin; değişiklikten sonra diğer cihazlardaki oturumlar otomatik kapanır.</p></div></details>
+      <details class="nx-faq-item" data-cat="odeme"><summary><span class="nx-faq-n">12</span><span class="nx-faq-q">Ödeme yaptım ama eğitimim görünmüyor, ne yapmalıyım?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Erişimler kısa süre içinde tanımlanır. Gecikme olursa site üzerinden destek talebi aç veya Discord destek kanalından bize ulaş; ekibimiz kontrol edip erişimini tanımlar.</p></div></details>
+      <details class="nx-faq-item" data-cat="odeme"><summary><span class="nx-faq-n">13</span><span class="nx-faq-q">İade politikanız nedir?</span><i aria-hidden="true"></i></summary><div class="nx-faq-a"><p>Dijital içerik teslim edildikten sonra iade yapılamaz. Satın almadan önce aklına takılan her şeyi Discord destek kanalından sorabilirsin; doğru paketi seçmene yardımcı oluruz.</p></div></details>
+    </div>
+  </div>
+</section>
+<section class="studio-cta nx-reveal"><div><span class="studio-eyebrow">YTPAVLOV topluluğu</span><h2>Sıradaki projen için <em>bir yer var.</em></h2><p>Oyna, öğren veya aklındaki fikri bizimle paylaş.</p></div><a href="/custom_projects" class="btn-solid">Projemi anlat ↗</a></section>
+</main>
+<footer class="community-footer">
+    <div class="community-footer-inner">
+        <div class="community-footer-heading">
+            <a class="community-brand" href="/"><img src="images/logo-96.webp" width="30" height="30" loading="lazy" alt=""><span>YTPAVLOV</span></a>
+            <p>Oyunlarda, videolarda ve yeni fikirlerde buluşalım.</p>
+        </div>
+        <div class="community-footer-grid">
+            <section class="community-channels" aria-labelledby="community-channels-title">
+                <h2 id="community-channels-title">YouTube kanallarım</h2>
+                <a class="community-channel main" href="https://www.youtube.com/@ytpavlov" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube" aria-hidden="true"></i><span><strong>@ytpavlov</strong><small>Ana kanalım</small></span><span class="community-arrow" aria-hidden="true">↗</span></a>
+                <a class="community-channel" href="https://www.youtube.com/@pavlovsmurf" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube" aria-hidden="true"></i><span><strong>@pavlovsmurf</strong><small>Diğer kanalım</small></span><span class="community-arrow" aria-hidden="true">↗</span></a>
+                <a class="community-channel" href="https://www.youtube.com/@pavlovbaba" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube" aria-hidden="true"></i><span><strong>@pavlovbaba</strong><small>Diğer kanalım</small></span><span class="community-arrow" aria-hidden="true">↗</span></a>
+                <a class="community-channel" href="https://www.youtube.com/@kuantumotesi" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube" aria-hidden="true"></i><span><strong>@kuantumotesi</strong><small>Otomasyon kanalım</small></span><span class="community-arrow" aria-hidden="true">↗</span></a>
+            </section>
+            <section class="community-social" aria-labelledby="community-social-title">
+                <h2 id="community-social-title">Topluluğa gel</h2>
+                <div class="community-social-links">
+                    <a href="https://discord.gg/ytpavlov" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-discord" aria-hidden="true"></i><span>Discord <small>discord.gg/ytpavlov</small></span><span aria-hidden="true">↗</span></a>
+                    <a href="https://www.instagram.com/ytpavlov/" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-instagram" aria-hidden="true"></i><span>Instagram <small>@ytpavlov</small></span><span aria-hidden="true">↗</span></a>
+                    <a href="https://www.tiktok.com/@ytpavlov" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-tiktok" aria-hidden="true"></i><span>TikTok <small>@ytpavlov</small></span><span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="community-support"><p>Yeni projelerde desteğin olsun.</p><a href="https://www.youtube.com/@ytpavlov/join" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Ana kanala katıl · @ytpavlov <span aria-hidden="true">↗</span></a><a style="margin-top:8px" href="https://www.youtube.com/@pavlovsmurf/join" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-youtube" aria-hidden="true"></i> Yan kanala katıl · @pavlovsmurf <span aria-hidden="true">↗</span></a></div>
+            </section>
+            <section class="community-app" aria-labelledby="community-app-title">
+                <span class="community-kicker">MOBİL OYUNLARIMIZ</span>
+                <a class="community-app-extra" style="margin:0 0 10px" href="/pavcraft-ios" target="_blank" rel="noopener"><img src="images/pavcraft-icon.webp" width="44" height="44" loading="lazy" alt=""><span><strong>PAVCRAFT</strong><small>Blok macera · iOS · Yeni · +100 XP</small></span><span aria-hidden="true">↗</span></a>
+                <a class="community-app-extra" href="https://apps.apple.com/tr/app/no-signal-mesaj%C4%B1n-kayna%C4%9F%C4%B1/id6820775785?l=tr" target="_blank" rel="noopener noreferrer"><img src="images/nosignal-icon.webp" width="44" height="44" loading="lazy" alt=""><span><strong>NO SIGNAL</strong><small>Hayatta kalma · iOS · Yeni</small></span><span aria-hidden="true">↗</span></a>
+                <div class="community-app-identity"><a class="community-app-icon" href="https://apps.apple.com/tr/app/blok-zindan-aksiyon-rpg/id6817306734" target="_blank" rel="noopener noreferrer" aria-label="Blok Zindan oyununu App Store’da incele"><img src="images/blok-zindan-app.jpg" width="88" height="88" loading="lazy" alt="Blok Zindan oyun logosu"></a><div><h2 id="community-app-title">Blok Zindan</h2><p>Aksiyon RPG</p></div></div>
+                <p class="community-app-description">Kahramanını seç, zindanları keşfet ve kendi macerana başla.</p>
+                <div class="community-platforms"><span class="community-ios"><i class="fa-brands fa-apple" aria-hidden="true"></i> iOS · Yayında</span><span><i class="fa-brands fa-android" aria-hidden="true"></i> Android · Hazırlanıyor</span></div>
+                <a class="community-app-download" href="https://apps.apple.com/tr/app/blok-zindan-aksiyon-rpg/id6817306734" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-apple" aria-hidden="true"></i><span><small>iPhone ve iPad için</small>App Store’da görüntüle</span><span aria-hidden="true">↗</span></a>            </section>
+        </div>
+        <div class="community-footer-bottom">
+            <nav class="community-footer-nav" aria-label="Alt menü"><a href="/rehber">Rehberler</a><a href="/egitimler">Eğitimler</a><a href="/ucretsiz_yontemler">Ücretsiz Yöntemler</a><a href="/prompt_lab">Prompt Lab</a><a href="/projelerimiz">Projelerimiz</a><a href="/custom_projects">Özel Projeler</a><a href="/about">Hakkımızda</a><a href="/iletisim">İletişim</a><a href="/support">Destek</a><a href="/gizlilik">Gizlilik</a><a href="/sartlar">Şartlar</a><button type="button" data-ad-preferences="">Reklam gizliliği tercihleri</button></nav>
+            <p>© 2026 YTPAVLOV. Tüm hakları saklıdır.</p>
+        </div>
+    </div>
+</footer>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6fbb2cb6e26fb9d',t:'MTc5ODI0MjEwNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6fbb2cb6e26fb9d',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><iframe height="1" width="1" style="position: absolute; top: 0px; left: 0px; border-width: medium; border-style: none; border-color: currentcolor; border-image: none; visibility: hidden;"></iframe>
+</body></html>

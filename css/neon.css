@@ -1,0 +1,321 @@
+/* YTPAVLOV Neon — site-wide theme layer (loads after studio-theme.css + community.css). */
+:root{
+ --nx-bg:#050507;--nx-bg-2:#0a0a0e;--nx-surface:#0e0e13;--nx-surface-2:#14141a;
+ --nx-line:#ffffff10;--nx-line-2:#ffffff1c;
+ --nx-text:#f3f3ee;--nx-muted:#9d9da6;--nx-dim:#6d6d77;
+ --nx-lime:#c6f24e;--nx-lime-2:#e3ff8f;--nx-lime-ink:#0b0f02;
+ --nx-violet:#8b5cf6;--nx-violet-2:#b79cff;
+ --nx-serif:'Instrument Serif',Georgia,'Times New Roman',serif;
+ --nx-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+ --nx-sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+ --nx-ease:cubic-bezier(.2,.75,.2,1);
+ --bg-dark:var(--nx-bg);--panel-bg:var(--nx-surface);--panel-border:var(--nx-line);
+ --text-main:var(--nx-text);--text-muted:var(--nx-muted);--studio-accent:var(--nx-lime);
+ --font-heading:var(--nx-sans);--font-main:var(--nx-sans);--font-body:var(--nx-sans);
+ --studio-glass:linear-gradient(145deg,#16161cf0,#0c0c11f2);--studio-glass-line:#ffffff1a;
+ --studio-shadow:0 1px 0 #ffffff08 inset,0 18px 48px #0000004d;
+}
+html{background:var(--nx-bg);scrollbar-color:#2a2a31 var(--nx-bg)}
+body{background:var(--nx-bg)!important;color:var(--nx-text);font-family:var(--nx-sans);-webkit-font-smoothing:antialiased}
+::selection{background:#c6f24e40;color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline-color:var(--nx-lime)!important}
+/* style.css draws a 140px-blurred animated glow on body::after; it costs a full-screen repaint every frame. */
+body::after{display:none!important;animation:none!important}
+
+/* Live fiber canvas (assets/neon-fibers.js) sits behind everything. */
+.nx-fibers{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;will-change:opacity}
+html.nx-fibers-on body{background:transparent!important}
+html.nx-fibers-on{background:#050507}
+/* The fiber canvas repaints every frame, so any backdrop-filter above it would re-blur every frame too.
+   Swap glass for solid tints while it runs: same look, smooth scrolling. */
+html.nx-fibers-on .navbar,html.nx-fibers-on .nav-drop-menu,html.nx-fibers-on .studio-chip,html.nx-fibers-on .btn-outline,html.nx-fibers-on .nx-badge,html.nx-fibers-on .nx-console,html.nx-fibers-on .nx-count>div,html.nx-fibers-on .studio-float,html.nx-fibers-on .studio-panel,html.nx-fibers-on .studio-profile-identity,html.nx-fibers-on #cookie-banner,html.nx-fibers-on .nx-launch-close{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.nx-fibers-on .navbar{background:#050507f0!important}
+html.nx-fibers-on .btn-outline{background:#0e0e13e6!important}
+html.nx-fibers-on .studio-chip{background:#050507d9!important}
+
+/* Buttons */
+.btn-solid,.studio-home .btn-solid{background:var(--nx-lime)!important;color:var(--nx-lime-ink)!important;border:1px solid #e9ffb0!important;border-radius:999px!important;font-weight:650;box-shadow:0 1px 0 #ffffff80 inset,0 0 0 0 #c6f24e00,0 10px 30px #c6f24e26!important;transition:transform .25s var(--nx-ease),box-shadow .25s,background-color .2s}
+.btn-solid:hover,.studio-home .btn-solid:hover{background:var(--nx-lime-2)!important;box-shadow:0 1px 0 #fff inset,0 0 0 6px #c6f24e1a,0 14px 40px #c6f24e40!important}
+.btn-outline,.studio-home .btn-outline{background:#ffffff06!important;border:1px solid var(--nx-line-2)!important;color:var(--nx-text)!important;border-radius:999px!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 1px 0 #ffffff0d inset!important}
+.btn-outline:hover,.studio-home .btn-outline:hover{background:#ffffff0f!important;border-color:#ffffff33!important}
+.studio-home .btn-solid::before{display:none}
+
+/* Navbar */
+.navbar{background:#050507b8!important;border-bottom:1px solid var(--nx-line)!important;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:none}
+body.studio-scrolled .navbar{background:#050507e6!important;box-shadow:0 10px 40px #0007}
+.nav-brand span{font-family:var(--nx-sans);letter-spacing:-.02em!important}
+.nav-brand img{border-radius:8px!important}
+.nav-links>a,.nav-drop-btn{color:#a3a3ab!important;font-weight:500!important}
+.nav-links>a{position:relative;padding:8px 2px}
+.nav-links>a::after{content:'';position:absolute;left:2px;right:2px;bottom:2px;height:1px;background:var(--nx-lime);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--nx-ease)}
+.nav-links>a:hover::after,.nav-links>a.active::after{transform:scaleX(1)}
+.nav-links>a.active,.nav-links>a:hover,.nav-drop-btn:hover{color:#fff!important}
+.nav-links>a>i,.nav-drop-btn>i:first-child{display:none!important}
+.navbar .nav-explore>.nav-drop-btn:hover,.navbar .nav-explore.open>.nav-drop-btn{background:#ffffff0a;color:#fff}
+.nav-drop-menu{background:var(--studio-glass)!important;border-color:var(--studio-glass-line)!important}
+.nav-menu-group>span{font-family:var(--nx-mono);color:var(--nx-dim)!important;letter-spacing:.08em!important}
+.nav-menu-group>a>i{color:var(--nx-lime)!important}
+.navbar .nav-menu-group>a:hover{background:#ffffff08;color:#fff}
+.navbar .nav-drop-menu>.nav-community-link{color:var(--nx-violet-2)!important}
+.nav-account-btn{background:#ffffff06!important;border-color:var(--nx-line-2)!important}
+.nav-account-name small{color:var(--nx-lime)!important;font-family:var(--nx-mono)}
+.nav-toggle{border-radius:999px!important}
+.navbar .btn-outline{min-height:40px}
+@media(max-width:760px){.nav-links{background:#0b0b10f7!important;border-color:var(--nx-line-2)!important}}
+
+/* Shared studio pieces used by many pages */
+.studio-eyebrow{font-family:var(--nx-mono);font-weight:500;color:#c9c9cf;letter-spacing:.08em;font-size:11px}
+.studio-eyebrow::before{background:var(--nx-lime);box-shadow:0 0 12px var(--nx-lime)}
+.studio-chip{font-family:var(--nx-mono);letter-spacing:.04em;background:#050507b3!important;border-color:var(--nx-line-2)!important;color:#e9e9e3!important;border-radius:999px!important;padding:5px 10px!important}
+.studio-heading h2,.studio-panel h2,.studio-community h2,.studio-cta h2{font-weight:600;letter-spacing:-.045em;color:var(--nx-text)}
+.studio-heading h2 em,.studio-panel h2 em,.studio-community h2 em,.studio-cta h2 em,.nx-serif{font-family:var(--nx-serif);font-style:italic;font-weight:400;letter-spacing:-.01em;color:var(--nx-lime)}
+.studio-heading>a{font-family:var(--nx-mono);color:var(--nx-lime)!important;font-size:12px}
+.studio-heading p,.studio-panel>p,.studio-profile-content p{color:var(--nx-muted)!important}
+.studio-project,.studio-game,.studio-panel,.studio-profile-identity,.studio-projects-panel,.studio-community,.studio-cta,.studio-home .faq-item{background:linear-gradient(180deg,#111116,#0b0b0f)!important;border:1px solid var(--nx-line)!important;box-shadow:0 1px 0 #ffffff07 inset!important}
+.studio-project>div,.studio-game-content{background:none!important}
+.studio-project p,.studio-game p{color:var(--nx-muted)!important}
+.studio-project-footer,.studio-game-meta strong{color:var(--nx-lime)!important;font-family:var(--nx-mono);font-size:12px}
+.studio-game-meta{font-family:var(--nx-mono);color:var(--nx-dim)!important}
+.studio-panel i.studio-large-icon{color:var(--nx-lime)!important;background:#c6f24e0d!important;border-color:#c6f24e2b!important}
+.studio-panel::after{background:radial-gradient(circle,#c6f24e14,transparent 70%)!important}
+.studio-level-track span{background:var(--nx-lime)!important}
+.studio-projects-tabs button[aria-pressed=true]{background:#c6f24e14!important;color:var(--nx-lime)!important;border-color:#c6f24e40!important}
+.dashboard-layout .sidebar{background:#08080b!important;border-right-color:var(--nx-line)!important}
+.dashboard-layout .sidebar-link.active{background:#c6f24e12!important;border-color:#c6f24e33!important;color:#fff!important}
+.dashboard-layout .premium-box,.dashboard-layout .stat-card,.dashboard-layout .course-card,.dashboard-layout .setting-card,.studio-profile-content .pf-stat{background:linear-gradient(180deg,#111116,#0b0b0f)!important;border-color:var(--nx-line)!important}
+.dashboard-layout .stat-card{border-top:2px solid #c6f24e55!important}
+.studio-account-identity small,.studio-profile-identity .pf-avatar{color:var(--nx-lime)}
+.studio-profile-identity .pf-avatar{border-color:#c6f24e55!important}
+
+/* Interactive spotlight — JS sets --mx/--my on hover. */
+.nx-spot{position:relative;isolation:isolate}
+.nx-spot::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;opacity:0;transition:opacity .35s;background:radial-gradient(420px circle at var(--mx,50%) var(--my,50%),#c6f24e14,transparent 45%);}
+.nx-spot:hover::before{opacity:1}
+.nx-spot:hover{border-color:#c6f24e38!important}
+
+.nx-progress{position:fixed;left:0;right:0;top:0;height:2px;z-index:10001;background:linear-gradient(90deg,var(--nx-violet),var(--nx-lime));transform-origin:0 50%;transform:scaleX(0);pointer-events:none;box-shadow:0 0 12px #c6f24e80}
+
+/* Reveal — only applies once JS adds .nx-js so content never hides without JS. */
+.nx-js .nx-reveal{opacity:0;transform:translate3d(0,18px,0);transition:opacity .6s var(--nx-ease),transform .6s var(--nx-ease);transition-delay:var(--d,0s)}
+.nx-js .nx-reveal.is-in{opacity:1;transform:none}
+
+/* Footer */
+.community-footer{background:linear-gradient(180deg,var(--nx-bg),#08080b)!important;border-top:1px solid var(--nx-line)!important;position:relative;overflow:hidden}
+.community-footer::before{content:'';position:absolute;left:50%;top:-1px;width:min(720px,80%);height:1px;transform:translateX(-50%);background:linear-gradient(90deg,transparent,var(--nx-lime),transparent);opacity:.6}
+.community-footer h2,.community-kicker{font-family:var(--nx-mono);font-weight:500!important;letter-spacing:.06em;text-transform:uppercase;font-size:11px!important;color:var(--nx-dim)!important}
+.community-app-identity h2{font-family:var(--nx-sans);text-transform:none;letter-spacing:-.04em;font-size:22px!important;color:var(--nx-text)!important}
+.community-channel,.community-app{background:#ffffff03!important;border-color:var(--nx-line)!important}
+.community-channel.main{background:linear-gradient(120deg,#c6f24e10,#ffffff03)!important;border-color:#c6f24e30!important}
+.community-channel:hover,.community-social-links>a:hover{background:#ffffff08!important;border-color:var(--nx-line-2)!important}
+.community-support a{color:var(--nx-lime)!important;background:#c6f24e0d!important;border-color:#c6f24e33!important}
+.community-social-links>a>i{color:var(--nx-text)!important}
+.community-footer-nav>a:hover,.community-footer-nav>button:hover{color:var(--nx-lime)!important}
+.community-footer-heading>p,.community-footer-nav>a,.community-footer-nav>button{color:var(--nx-muted)!important}
+
+.community-app-extra{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:10px 12px;border:1px solid #c6f24e33;border-radius:14px;background:#c6f24e0a;color:#f3f3ee;text-decoration:none}
+.community-app-extra img{border-radius:11px;flex-shrink:0}
+.community-app-extra strong{display:block;font-size:14px}.community-app-extra small{display:block;font-size:11px;color:var(--nx-muted);margin-top:2px}
+.community-app-extra>span:last-child{margin-left:auto;color:var(--nx-lime)}
+.community-app-extra:hover{border-color:#c6f24e66}
+
+/* Launch dialog (lib/launch_popup.php) — sunset palette on purpose: it is an ad for the FiveM server. */
+.nx-launch{margin:auto;width:min(940px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow-y:auto;padding:0;border:1px solid #ffffff26;border-radius:28px;background:#0b0710;color:#fff;overflow:hidden;box-shadow:0 40px 140px #000c,0 0 0 1px #ff6fb11a;opacity:0;transform:translateY(18px) scale(.97);transition:opacity .45s var(--nx-ease),transform .55s var(--nx-ease)}
+.nx-launch[open]{opacity:1;transform:none}
+@starting-style{.nx-launch[open]{opacity:0;transform:translateY(18px) scale(.97)}}
+.nx-launch.is-closing{opacity:0;transform:translateY(10px) scale(.98)}
+.nx-launch::backdrop{background:#030205b8;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.nx-launch-art{position:absolute;inset:0;background:#1a0b1f center right/cover no-repeat}
+.nx-launch-art::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0b0710 0%,#0b0710ee 30%,#0b071088 55%,#0b071000 80%),linear-gradient(0deg,#0b0710cc,transparent 40%)}
+.nx-launch-body{position:relative;padding:54px 52px 44px;max-width:560px}
+.nx-launch-close{position:absolute;top:16px;right:16px;z-index:2;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff33;background:#0b0710aa;color:#fff;font-size:22px;line-height:1;cursor:pointer;backdrop-filter:blur(8px)}
+.nx-launch-close:hover{background:#ffffff1f}
+.nx-launch-kicker{display:inline-flex;align-items:center;gap:10px;padding:7px 14px;border-radius:999px;background:#ff3d7f1f;border:1px solid #ff6fa94d;font-family:var(--nx-mono);font-size:11px;letter-spacing:.1em;color:#ffc2d8}
+.nx-launch-kicker i{width:8px;height:8px;border-radius:50%;background:#ff4d8d;box-shadow:0 0 12px #ff4d8d;animation:nx-pulse 1.6s ease-in-out infinite}
+.nx-launch-logo{margin:22px 0 8px;line-height:.86;font-weight:400}
+.nx-launch-logo small{display:block;font-family:var(--nx-mono);font-size:14px;letter-spacing:.5em;color:#ffe3c2;margin:0 0 6px 4px}
+.nx-launch-logo span{display:block;font-family:'Anton',Impact,'Arial Narrow Bold',sans-serif;font-size:clamp(72px,11vw,128px);letter-spacing:0;background:linear-gradient(180deg,#ffe08a 0%,#ff9a4d 38%,#ff3f8e 70%,#b34dff 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px #ff3f8e55)}
+.nx-launch-body>p{color:#f0dde8;font-size:16px;line-height:1.6;max-width:420px;margin:8px 0 0}
+.nx-count{display:flex;gap:10px;margin:28px 0 30px}
+.nx-count>div{display:grid;justify-items:center;gap:4px;min-width:86px;padding:14px 10px;border-radius:16px;background:#ffffff0d;border:1px solid #ffffff1f;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.nx-count b{font-family:var(--nx-mono);font-size:34px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.nx-count span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:#d9bfcf}
+.nx-launch .btn-solid{background:linear-gradient(100deg,#ff9a4d,#ff3f8e)!important;border-color:#ffb3cf!important;color:#1a0610!important;box-shadow:0 12px 36px #ff3f8e40!important}
+.nx-launch .btn-outline{border-color:#ffffff40!important}
+.nx-launch-note{display:block;margin-top:16px;font-size:12px;color:#d9bfcf}
+.nx-launch-note code{font-family:var(--nx-mono);color:#ffe08a}
+.nx-launch.is-live .nx-count{display:none}
+.nx-launch.is-live .nx-launch-kicker{background:#ff3d7f40;color:#fff}
+@media(max-width:760px){
+ .nx-launch{border-radius:22px}
+ .nx-launch-art{background-position:center top;bottom:40%}
+ .nx-launch-art::after{background:linear-gradient(180deg,#0b071000 0%,#0b071066 40%,#0b0710 100%)}
+ .nx-launch-body{padding:220px 22px 26px}
+ .nx-count>div{min-width:0;flex:1}
+ .nx-count b{font-size:26px}
+ .nx-launch .studio-actions{flex-direction:column}.nx-launch .studio-actions>a{width:100%}
+}
+@keyframes nx-pulse{0%,100%{opacity:1}50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.nx-launch{transition:none}.nx-launch-kicker i{animation:none}}
+
+/* ---- Legacy components reskinned (style.css / dashboard / tickets) ---- */
+.btn-primary,a.btn-primary,button.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--nx-lime)!important;color:var(--nx-lime-ink)!important;border:1px solid #e9ffb0!important;border-radius:999px!important;font-weight:650!important;box-shadow:0 1px 0 #ffffff80 inset,0 10px 28px #c6f24e22!important;transition:transform .2s var(--nx-ease),box-shadow .2s,background-color .2s}
+.btn-primary:hover{background:var(--nx-lime-2)!important;transform:translateY(-1px);box-shadow:0 1px 0 #fff inset,0 0 0 5px #c6f24e1a,0 14px 34px #c6f24e33!important}
+.btn-primary i{color:inherit!important}
+.form-input,.premium-input,.form-control,.dashboard-layout input[type=text],.dashboard-layout input[type=email],.dashboard-layout input[type=password],.dashboard-layout input[type=url],.dashboard-layout select,.dashboard-layout textarea,.ticket-create textarea,.ticket-send-form textarea{width:100%;min-height:46px;padding:12px 14px!important;background:#0b0b0f!important;color:var(--nx-text)!important;border:1px solid var(--nx-line-2)!important;border-radius:12px!important;font:inherit;font-size:14px!important;color-scheme:dark;box-shadow:none!important;transition:border-color .2s,box-shadow .2s}
+.form-input:focus,.premium-input:focus,.form-control:focus,.dashboard-layout input:focus,.dashboard-layout select:focus,.dashboard-layout textarea:focus,.ticket-create textarea:focus,.ticket-send-form textarea:focus{outline:none!important;border-color:#c6f24e80!important;box-shadow:0 0 0 4px #c6f24e14!important}
+.premium-input::file-selector-button,.form-control[type=file]::file-selector-button,input[type=file]::file-selector-button{background:var(--nx-lime)!important;color:var(--nx-lime-ink)!important;border:0!important;border-radius:999px!important;padding:8px 16px!important;margin-right:14px;font-weight:650;cursor:pointer}
+.dashboard-layout select option{background:#0e0e13;color:var(--nx-text)}
+.dashboard-layout label,.dashboard-layout .form-label{color:#c9c9cf!important}
+
+/* Dashboard shell */
+.dashboard-layout .main-panel{max-width:1240px}
+.dashboard-layout .sidebar-link{position:relative;color:#b4b4bb!important;border:1px solid transparent!important}
+.dashboard-layout .sidebar-link:hover{background:#ffffff06!important;color:#fff!important}
+.dashboard-layout .sidebar-link.active{color:#fff!important;box-shadow:inset 3px 0 0 var(--nx-lime)}
+.dashboard-layout .sidebar-link.active i{color:var(--nx-lime)!important}
+.dashboard-layout .stat-card{border-top:1px solid var(--nx-line)!important;position:relative;overflow:hidden}
+.dashboard-layout .stat-card::after{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--nx-lime),transparent 70%);opacity:.7}
+.dashboard-layout .stat-card h3{font-size:26px!important;letter-spacing:-.03em}
+.dashboard-layout .premium-box{border:1px solid var(--nx-line)!important;border-radius:20px!important}
+.dashboard-layout .settings-grid{align-items:stretch}
+.dashboard-layout .setting-card{height:100%;align-items:flex-start!important;border-radius:20px!important}
+.dashboard-layout h1,.dashboard-layout h2{letter-spacing:-.03em}
+.user-profile-badge{border:1px solid var(--nx-line-2)!important;background:#0e0e13!important;border-radius:999px!important}
+.user-profile-badge a{color:var(--nx-lime)!important}
+
+/* Five stat cards share one row on desktop instead of orphaning the last one. */
+.dashboard-layout .main-panel>div[style*="minmax(220px"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))!important;gap:16px!important}
+.nx-settings-top>.premium-box{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:flex-start!important;text-align:left!important;min-height:250px}
+.nx-settings-top>.premium-box h3{font-family:var(--nx-mono);font-weight:500!important;letter-spacing:.08em!important;color:var(--nx-dim)!important}
+.nx-settings-top [data-discord-level]{background:linear-gradient(120deg,var(--nx-lime),#8be9c8 60%,var(--nx-violet-2))!important;-webkit-background-clip:text!important;background-clip:text!important;font-weight:700!important;letter-spacing:-.04em}
+.nx-settings-top p{max-width:none!important}
+
+/* Support / tickets */
+.ticket-create,.ticket-list,.ticket-thread,.ticket-inbox,.ticket-workspace .ticket-thread{background:linear-gradient(180deg,#111116,#0b0b0f)!important;border:1px solid var(--nx-line)!important;border-radius:22px!important;box-shadow:0 1px 0 #ffffff07 inset}
+.ticket-create,.ticket-list{padding:30px!important}
+.ticket-create h2,.ticket-list h2{font-size:22px;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.ticket-create h2::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--nx-lime);box-shadow:0 0 12px var(--nx-lime)}
+.ticket-send-form button,.ticket-create button[type=submit],.ticket-create .btn-solid{background:var(--nx-lime)!important;color:var(--nx-lime-ink)!important;border:1px solid #e9ffb0!important;border-radius:999px!important}
+.ticket-actions button{background:#ffffff06!important;color:var(--nx-text)!important;border:1px solid var(--nx-line-2)!important;border-radius:999px!important}
+.ticket-message{background:#0e0e13!important;border:1px solid var(--nx-line)!important;border-left:3px solid var(--nx-violet)!important;border-radius:14px!important}
+.ticket-message.admin{border-left-color:var(--nx-lime)!important;background:#c6f24e08!important}
+.ticket-preview{border-color:var(--nx-line)!important;background:#ffffff03!important}
+.ticket-preview.selected{border-color:#c6f24e55!important;background:#c6f24e0a!important}
+.ticket-row{border-bottom-color:var(--nx-line)!important}.ticket-row a{color:var(--nx-lime)!important}
+.ticket-status.open{color:#f5d47a!important}.ticket-status.answered{color:var(--nx-lime)!important}
+.ticket-filter.selected{background:#c6f24e14!important;color:var(--nx-lime)!important;border-color:#c6f24e44!important}
+
+/* Projelerimiz (assets/projects.css) */
+.projects-kicker{font-family:var(--nx-mono);color:var(--nx-lime)!important;font-weight:500!important;letter-spacing:.1em!important}
+.projects-intro h1{letter-spacing:-.05em!important;font-weight:600}
+.projects-intro h1 span{color:var(--nx-lime)!important;font-family:var(--nx-serif);font-style:italic;font-weight:400;letter-spacing:-.01em}
+.project-panel{background:linear-gradient(180deg,#111116,#0b0b0f)!important;border:1px solid var(--nx-line)!important;border-radius:22px!important}
+.project-card{transition:border-color .3s,transform .4s var(--nx-ease)!important}
+.project-card:hover{border-color:#c6f24e40!important;transform:translateY(-3px)}
+.project-card-art{background:radial-gradient(ellipse at 50% 30%,#c6f24e1a,transparent 70%),linear-gradient(180deg,#121218,#0b0b0f)!important}
+.project-card-art.game_mod{background:radial-gradient(ellipse at 50% 30%,#8b5cf622,transparent 70%),linear-gradient(180deg,#121218,#0b0b0f)!important}
+.project-card-art>i{color:var(--nx-lime)!important;text-shadow:0 0 40px #c6f24e55!important}
+.project-card-art.game_mod>i{color:var(--nx-violet-2)!important;text-shadow:0 0 40px #8b5cf655!important}
+.project-card-art:after{background:linear-gradient(0deg,#0b0b0f,transparent 45%)!important}
+.project-tags>span{font-family:var(--nx-mono);font-weight:500!important;color:#d9d9d3!important;border-color:var(--nx-line-2)!important;background:#ffffff06!important}
+.project-mark{border-color:#c6f24e40!important;background:radial-gradient(ellipse at top,#c6f24e1f,transparent)!important}
+.project-mark i{color:var(--nx-lime)!important}
+.project-button{background:var(--nx-lime)!important;color:var(--nx-lime-ink)!important;border:1px solid #e9ffb0!important;border-radius:999px!important}
+.project-button:hover{background:var(--nx-lime-2)!important}
+.project-button-secondary{background:#ffffff06!important;color:var(--nx-text)!important;border-color:var(--nx-line-2)!important}
+
+/* Chips inside flex columns must not stretch to full width */
+.studio-project>div>.studio-chip,.studio-game-content>.studio-chip,.studio-panel>.studio-chip{align-self:flex-start;width:auto}
+
+/* Dashboard level card */
+.nx-level-card{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center;padding:28px;margin:0 0 28px;border:1px solid #c6f24e2e;border-radius:22px;background:radial-gradient(ellipse at 0 0,#c6f24e14,transparent 60%),linear-gradient(180deg,#111116,#0b0b0f)}
+.nx-level-ring{--deg:calc(var(--p,0) * 3.6deg);width:132px;height:132px;border-radius:50%;display:grid;place-content:center;justify-items:center;background:radial-gradient(closest-side,#0b0b0f 82%,transparent 83%),conic-gradient(#c6f24e var(--deg),#ffffff12 0);box-shadow:0 0 40px #c6f24e22}
+.nx-level-ring span{font-size:42px;font-weight:650;letter-spacing:-.04em;line-height:1}
+.nx-level-ring small{font-family:var(--nx-mono);font-size:10px;letter-spacing:.14em;color:var(--nx-muted);text-transform:uppercase}
+.nx-level-kicker{font-family:var(--nx-mono);font-size:11px;letter-spacing:.12em;color:var(--nx-lime)}
+.nx-level-info h2{font-size:26px;letter-spacing:-.03em;margin:6px 0 14px}
+.nx-level-info h2 em{font-style:normal;font-weight:400;color:var(--nx-muted);font-size:18px}
+.nx-level-bar{height:8px;border-radius:99px;background:#ffffff10;overflow:hidden}
+.nx-level-bar span{display:block;height:100%;width:calc(var(--p,0) * 1%);border-radius:inherit;background:linear-gradient(90deg,#8b5cf6,#c6f24e);box-shadow:0 0 16px #c6f24e66}
+.nx-level-info p{margin:12px 0 0;color:var(--nx-muted);font-size:14px}
+.nx-level-info p strong{color:var(--nx-text)}
+.nx-level-ways{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:16px 0 0;padding:0}
+.nx-level-ways li{font-size:12px;color:var(--nx-muted);padding:6px 11px;border:1px solid var(--nx-line-2);border-radius:999px}
+.nx-level-ways b{color:var(--nx-lime);font-family:var(--nx-mono);font-weight:500;margin-right:4px}
+@media(max-width:760px){.nx-level-card{grid-template-columns:1fr;justify-items:start;padding:22px}.nx-level-ring{width:104px;height:104px}.nx-level-ring span{font-size:34px}}
+
+/* Level-up toast (assets/activity-insights.js) */
+.pav-level-toast{position:fixed;left:50%;bottom:28px;z-index:9995;display:grid;gap:3px;padding:14px 22px 14px 58px;border-radius:16px;border:1px solid #c6f24e66;background:#0c0f06f2;color:#f3f3ee;box-shadow:0 20px 60px #000a,0 0 40px #c6f24e33;transform:translateX(-50%);animation:pav-toast-in .55s cubic-bezier(.2,.75,.2,1) both;transition:opacity .5s,transform .5s}
+.pav-level-toast::before{content:'▲';position:absolute;left:18px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;border-radius:50%;background:#c6f24e;color:#0b0f02;font-size:12px}
+.pav-level-toast strong{font-size:16px;color:#c6f24e}.pav-level-toast span{font-size:12px;color:#b8b8bf}
+.pav-level-toast.is-out{opacity:0;transform:translate(-50%,12px)}
+@keyframes pav-toast-in{from{opacity:0;transform:translate(-50%,24px) scale(.95)}}
+
+/* Cookie banner — compact pill so it no longer covers the mobile hero. */
+#cookie-banner{background:#0c0c11f2!important;border-color:var(--nx-line-2)!important;border-radius:18px!important;padding:14px 16px!important}
+#cookie-banner p{font-size:12px!important;margin-bottom:10px!important}
+#cookie-banner button{background:var(--nx-lime)!important;color:var(--nx-lime-ink)!important;border-radius:999px!important}
+@media(max-width:760px){#cookie-banner{left:12px!important;right:12px!important;bottom:12px!important;max-width:none!important}#cookie-banner p{font-size:11px!important;line-height:1.5!important}}
+
+@media(prefers-reduced-motion:reduce){.nx-js .nx-reveal{opacity:1;transform:none;filter:none;transition:none}.nav-links>a::after{transition:none}}
+@media(prefers-reduced-transparency:reduce){.navbar{backdrop-filter:none!important;background:#050507!important}}
+/* founder notice (lib/site_notice.php) */
+.nx-notice{--c:#c6f24e;--cg:#c6f24e55;position:fixed;right:20px;bottom:20px;z-index:9997;display:flex;flex-direction:column;align-items:flex-end;gap:10px;opacity:0;transform:translate3d(0,14px,0);transition:opacity .4s ease,transform .5s cubic-bezier(.2,.9,.3,1.15);pointer-events:none}
+.nx-notice-violet{--c:#a78bfa;--cg:#8b5cf655}.nx-notice-gold{--c:#f5c542;--cg:#f5c54255}
+.nx-notice.is-in{opacity:1;transform:none}
+.nx-notice-card{pointer-events:auto;position:relative;display:flex;align-items:center;gap:12px;max-width:min(440px,calc(100vw - 40px));padding:14px 44px 14px 16px;border-radius:16px;border:1px solid color-mix(in srgb,var(--c) 38%,transparent);background:linear-gradient(160deg,#17171ef2,#0c0c11f7);box-shadow:0 18px 50px #000a,0 0 34px color-mix(in srgb,var(--c) 16%,transparent),inset 0 1px 0 #ffffff12;overflow:hidden}
+.nx-notice-card::before{content:'';position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent)}
+.nx-notice-card p{margin:0;font-size:14px;line-height:1.45;color:#f1f1f4;font-weight:550}
+.nx-notice-card a{flex-shrink:0;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:600;color:var(--c);white-space:nowrap;text-decoration:none}
+.nx-notice-card a:hover{text-decoration:underline}
+.nx-notice-dot{flex-shrink:0;width:9px;height:9px;border-radius:50%;background:var(--c);box-shadow:0 0 0 0 var(--cg);animation:nxNoticePing 1.8s infinite}
+@keyframes nxNoticePing{0%{box-shadow:0 0 0 0 var(--cg)}80%,100%{box-shadow:0 0 0 10px transparent}}
+.nx-notice-close{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:9px;border:0;background:transparent;color:#9b9bab;font-size:20px;line-height:1;cursor:pointer}
+.nx-notice-close:hover{background:#ffffff10;color:#fff}
+.nx-notice-bell{pointer-events:auto;position:relative;display:none;width:46px;height:46px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 40%,transparent);background:linear-gradient(160deg,#1a1a22,#0d0d12);color:var(--c);cursor:pointer;box-shadow:0 10px 30px #0009,0 0 22px color-mix(in srgb,var(--c) 18%,transparent);font-size:17px}
+.nx-notice-bell span{position:absolute;top:9px;right:10px;width:8px;height:8px;border-radius:50%;background:var(--c);animation:nxNoticePing 1.8s infinite}
+.nx-notice[data-state=min] .nx-notice-card{display:none}.nx-notice[data-state=min] .nx-notice-bell{display:grid;place-items:center}
+@media(max-width:640px){.nx-notice{right:12px;left:12px;bottom:12px}.nx-notice-card{max-width:none;width:100%;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.nx-notice,.nx-notice-dot,.nx-notice-bell span{transition:none;animation:none}}
+
+/* Smooth page changes: same-origin navigations cross-fade instead of cutting over. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:nxVtOut .3s ease both}
+::view-transition-new(root){animation:nxVtIn .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes nxVtOut{to{opacity:0}}
+@keyframes nxVtIn{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+.navbar{view-transition-name:nx-navbar}
+
+/* Buttons: web panel glass (gradient body, top light, bevel, shine sweep on hover, light blur). */
+.btn-solid,.btn-outline,.studio-home .btn-solid,.studio-home .btn-outline{position:relative;overflow:hidden;isolation:isolate;border-radius:14px!important;font-weight:650;transition:transform .2s var(--nx-ease),box-shadow .3s,border-color .3s,background .3s,filter .2s!important}
+.btn-solid,.studio-home .btn-solid{background:linear-gradient(180deg,#e6ff9a 0%,#bff04d 52%,#94d63a 100%)!important;border:1px solid #f2ffc9!important;color:#0b1402!important;text-shadow:0 1px 0 #ffffff59;box-shadow:inset 0 1px 0 #ffffffcc,inset 0 -2px 0 #3b5e0a40,0 10px 30px #c6f24e47,0 2px 8px #0008!important}
+.btn-solid:hover,.studio-home .btn-solid:hover{transform:translateY(-2px);filter:saturate(1.1) brightness(1.03);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #3b5e0a40,0 16px 44px #c6f24e6e,0 0 0 4px #c6f24e21!important}
+.btn-outline,.studio-home .btn-outline,html.nx-fibers-on .btn-outline{background:linear-gradient(180deg,#ffffff2b,#ffffff0d 55%,#ffffff14)!important;border:1px solid #ffffff4d!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff4d,inset 0 -1px 0 #00000059,0 10px 28px #0009!important;backdrop-filter:blur(8px) saturate(150%)!important;-webkit-backdrop-filter:blur(8px) saturate(150%)!important}
+html.nx-fibers-on .btn-outline{background:linear-gradient(180deg,#34343ee6,#16161de6 55%,#1d1d25e6)!important}
+.btn-outline:hover,.studio-home .btn-outline:hover,html.nx-fibers-on .btn-outline:hover{transform:translateY(-2px);border-color:#c6f24e99!important;box-shadow:inset 0 1px 0 #ffffff66,0 14px 36px #000a,0 0 24px #c6f24e2e!important}
+.btn-solid::after,.btn-outline::after{content:'';position:absolute;z-index:-1;top:-50%;left:-60%;width:40%;height:200%;background:linear-gradient(105deg,transparent,#ffffff80,transparent);transform:translateX(-140%) skewX(-20deg);transition:transform .75s ease;pointer-events:none}
+.btn-solid:hover::after,.btn-outline:hover::after{transform:translateX(460%) skewX(-20deg)}
+.btn-solid:active,.btn-outline:active{transform:translateY(0) scale(.98)}
+@media(prefers-reduced-motion:reduce){.btn-solid::after,.btn-outline::after{display:none}}
+
+/* Ambient backdrop behind every public page (markup in header.php): drifting lime/violet/gold glow,
+   faint grid and grain so sections below the hero are not flat black. Gradients only, no blur filter. */
+body{background:transparent!important}
+.nx-ambient{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse 90% 55% at 50% -5%,#0f1a0c 0%,transparent 65%),radial-gradient(ellipse 70% 50% at 100% 100%,#140d22 0%,transparent 60%),#050507}
+.nx-ambient i{position:absolute;display:block;border-radius:50%;will-change:transform}
+.nx-amb-1{width:75vmax;height:75vmax;left:-28vmax;top:-24vmax;background:radial-gradient(circle,#9be86a38,#9be86a10 35%,transparent 62%);animation:nxAmb1 34s ease-in-out infinite alternate}
+.nx-amb-2{width:62vmax;height:62vmax;right:-24vmax;top:22vh;background:radial-gradient(circle,#8b5cf638,#8b5cf60e 38%,transparent 62%);animation:nxAmb2 42s ease-in-out infinite alternate}
+.nx-amb-3{width:58vmax;height:58vmax;left:18vw;bottom:-34vmax;background:radial-gradient(circle,#f5c54226,#f5c5420a 38%,transparent 62%);animation:nxAmb3 48s ease-in-out infinite alternate}
+.nx-ambient .nx-amb-grid{inset:0;border-radius:0;background-image:linear-gradient(#ffffff07 1px,transparent 1px),linear-gradient(90deg,#ffffff07 1px,transparent 1px);background-size:64px 64px;-webkit-mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 25%,transparent 80%);mask-image:radial-gradient(ellipse 75% 65% at 50% 40%,#000 25%,transparent 80%)}
+.nx-ambient .nx-amb-noise{inset:-50%;border-radius:0;opacity:.05;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");animation:nxAmbGrain 1.4s steps(6) infinite}
+@keyframes nxAmb1{to{transform:translate3d(14vw,12vh,0) scale(1.12)}}
+@keyframes nxAmb2{to{transform:translate3d(-12vw,16vh,0) scale(1.18)}}
+@keyframes nxAmb3{to{transform:translate3d(-14vw,-12vh,0) scale(.92)}}
+@keyframes nxAmbGrain{0%{transform:translate(0,0)}25%{transform:translate(-3%,2%)}50%{transform:translate(2%,-3%)}75%{transform:translate(-2%,-1%)}100%{transform:translate(3%,3%)}}
+@media(prefers-reduced-motion:reduce){.nx-ambient i{animation:none!important}}
+
+/* Same-page links scroll smoothly (header.php) and stop below the sticky navbar. */
+html{scroll-behavior:smooth}
+section[id],[id].studio-section{scroll-margin-top:90px}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

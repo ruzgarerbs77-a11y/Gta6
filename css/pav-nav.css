@@ -1,0 +1,46 @@
+/* Navigation, including pages with a restrictive script-src-attr policy */
+.navbar[aria-label="Ana menü"] { gap:clamp(12px,2vw,30px); }
+.navbar .nav-brand a { min-height:44px }
+.navbar #site-nav-links { gap:clamp(16px,2.25vw,36px); align-items:center }
+.navbar #site-nav-links > a { text-decoration:none; white-space:nowrap; letter-spacing:0; font-weight:550!important }
+.navbar #site-nav-links > a.active { color:var(--nx-lime)!important }
+.navbar .nav-account { width:auto; flex-shrink:0 }
+.navbar .nav-account > .nav-account-btn { display:inline-flex; min-height:42px }
+.navbar .nav-account > .nav-drop-menu { position:absolute; right:0; top:calc(100% + 10px); left:auto; transform:none; min-width:200px; max-width:calc(100vw - 32px) }
+.navbar .nav-drop .nav-drop-menu { background:#121318!important; border:1px solid #ffffff21!important; box-shadow:0 16px 60px #0009 }
+.navbar .nav-explore > .nav-drop-menu { width:410px; gap:16px }
+.navbar .nav-menu-group > span { color:#acaeb9!important }
+.navbar .nav-menu-group > a:focus-visible,.navbar .nav-drop-menu a:hover { color:white; background:#ffffff0c }
+.navbar :is(button,a):focus-visible { outline:2px solid var(--nx-lime); outline-offset:2px }
+.navbar > div:last-child > .btn-outline { border-radius:11px; border-color:#ffffff30; white-space:nowrap; font-weight:600 }
+@media(min-width:1100px) {
+ .studio-public-home .navbar { padding-inline:max(calc((100vw - 1240px)/2),40px)!important }
+}
+@media(max-width:900px){
+ .navbar #site-nav-links { top:calc(100% + 4px)!important; gap:3px; align-items:stretch; padding:10px!important; background:#101117!important; border:1px solid #ffffff21; border-radius:16px; overscroll-behavior:contain; max-height:calc(100dvh - 98px) }
+ .navbar #site-nav-links > a, .navbar .nav-explore > .nav-drop-btn { min-height:44px; display:flex; width:100%; align-items:center; text-align:left; justify-content:space-between; padding:10px 12px; border-radius:9px }
+ .navbar #site-nav-links > a { margin:0!important }
+ .navbar #site-nav-links > a.active { background:#c6f24e0f }
+ .navbar #site-nav-links > a::after { display:none }
+ .navbar .nav-explore > .nav-drop-menu { position:static!important; width:100%; transform:none; max-height:none; gap:6px; padding:8px!important; box-shadow:none }
+ .navbar .nav-menu-group > a { min-height:44px; padding:8px!important }
+ .navbar .nav-account-name { display:none }
+ .navbar .nav-toggle { justify-content:center; margin-right:0; flex-shrink:0 }
+ .navbar .nav-toggle:before { content:""; display:block; width:18px; height:2px; background:currentColor; box-shadow:0 6px,0 -6px }
+ .navbar .nav-toggle i { display:none }
+ .navbar .nav-toggle[aria-expanded=true]:before { height:auto; background:none; content:"×"; font-size:24px; box-shadow:none }
+ .navbar #nav-account-menu { top:calc(100% + 8px); padding:7px!important }
+ .navbar #nav-account-menu a { display:flex; align-items:center; text-decoration:none; color:#eeefff; font-size:14px; min-height:43px }
+}
+@media(max-width:420px) {
+ .navbar[aria-label="Ana menü"] { gap:7px; padding-inline:12px!important }
+ .navbar .nav-brand a { gap:6px!important }
+ .navbar > div:last-child > .btn-outline { padding-inline:11px!important; font-size:12px!important }
+ .navbar .nav-explore > .nav-drop-menu { grid-template-columns:1fr }
+ .navbar .nav-menu-group { grid-template-columns:1fr 1fr }
+ .navbar .nav-menu-group>span { grid-column:1/-1 }
+ .navbar .nav-menu-group>a { font-size:11px!important; padding:6px 3px!important; gap:5px }
+ .navbar .nav-menu-group>a>i { display:none }
+ #cookie-banner { padding:15px!important; max-height:50dvh; overflow:auto }
+ #cookie-banner p { font-size:12px!important; line-height:1.45!important }
+}

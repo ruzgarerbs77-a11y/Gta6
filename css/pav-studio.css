@@ -1,0 +1,127 @@
+/* Pavlov Labs. Native dialog keeps the work area independent of page navigation. */
+html:has(#pav-studio[open]){overflow:hidden}
+#pav-studio{--ps-lime:#c6f24e;--line:#ffffff19;--muted:#a6a9bc;--code:var(--nx-mono,Consolas,monospace);--surface:#161720;position:fixed;inset:0;margin:auto;width:min(95vw,1380px);height:min(91dvh,910px);max-width:none;max-height:none;box-sizing:border-box;padding:0;color-scheme:dark;color:#f4f5fa;background:#0f1017;border:1px solid #ffffff35;border-radius:20px;box-shadow:0 34px 115px #000b;font:500 14px/1.35 var(--nx-sans,system-ui);overflow:hidden}
+#pav-studio::backdrop{background:#03040bce;backdrop-filter:blur(9px)}
+#pav-studio[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto}
+#pav-studio [hidden]{display:none!important}
+#pav-studio *{box-sizing:border-box}
+#pav-studio :is(button,input,textarea,pre){margin:0;border:0;box-shadow:none;outline:0;background:none;font:inherit;letter-spacing:normal;color:inherit;text-transform:none;border-radius:0;padding:0;min-height:0}
+#pav-studio :is(button,input):focus-visible{outline:2px solid var(--ps-lime);outline-offset:-2px}
+#pav-studio :is(.ps-header,.ps-brand,.ps-actions,.ps-name,.ps-menu,.ps-tabs,.ps-controls,.ps-status,.ps-code-footer,.ps-footer,.ps-title,button){display:flex;align-items:center}
+#pav-studio button{cursor:pointer;justify-content:center;gap:8px;white-space:nowrap;font-size:13px;font-weight:600;color:#bfc1ce;border:1px solid transparent;min-width:36px;min-height:36px;border-radius:9px;padding:0 10px;touch-action:manipulation}
+#pav-studio button:hover{background:#ffffff0e;color:white}
+#pav-studio button:disabled{opacity:.45;cursor:default}
+#pav-studio svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex:none}
+#pav-studio .ps-header{padding:13px 17px 13px 24px;gap:24px;border-bottom:1px solid var(--line);background:linear-gradient(115deg,#21232a,#171821)}
+#pav-studio .ps-brand{gap:11px;font-size:18px;font-weight:720;letter-spacing:-.04em;white-space:nowrap}
+#pav-studio .ps-brand svg{width:23px;height:23px;color:var(--ps-lime)}
+#pav-studio .ps-name{position:relative;width:min(260px,40%);flex:none}
+#pav-studio .ps-name input{padding:0 32px 0 12px;width:100%;height:36px;border:1px solid var(--line);border-radius:9px;font-size:14px;text-overflow:ellipsis;background:#0c0d1260}
+#pav-studio .ps-name svg{position:absolute;right:11px;width:14px;height:14px;pointer-events:none;color:var(--muted)}
+#pav-studio .ps-actions{margin-left:auto;gap:5px}
+#pav-studio :is([data-ps=close],[data-ps=download],[data-ps=stop]){padding:0}
+#pav-studio [data-ps=close]{margin-left:7px;background:#ffffff0c}
+#pav-studio [data-ps=close]:hover{background:#ff808126;color:#ff9598}
+#pav-studio [data-ps=save]{background:#ffffff0c;color:white;border-color:var(--line)}
+#pav-studio [data-ps=save]:hover{border-color:#c6f24e88}
+#pav-studio .ps-menu{justify-content:space-between;padding:0 15px 0 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+#pav-studio .ps-tabs{order:-1;gap:4px}
+#pav-studio .ps-tabs button{height:54px;padding-inline:17px;border-radius:0;border-width:0 0 2px;color:var(--muted)}
+#pav-studio .ps-tabs button[aria-selected=true]{background:#ffffff06;border-color:var(--ps-lime);color:white}
+#pav-studio .ps-tabs i{font:600 14px var(--code);color:#fd9979}
+#pav-studio [data-lang=css] i{color:#85befc}
+#pav-studio [data-lang=js] i{background:#f6dc67;color:#231f1a;border-radius:3px;padding:4px 2px 1px 3px;font:800 10px/1.1 system-ui}
+#pav-studio .ps-controls{gap:7px}
+#pav-studio [data-ps=live]{font-size:12px;font-weight:520}
+#pav-studio [data-ps=live]:before{content:"";width:7px;height:7px;background:#8a8c98;border-radius:50%}
+#pav-studio [data-ps=live][aria-pressed=true]:before{background:var(--ps-lime);box-shadow:0 0 12px #c6f24e66}
+#pav-studio [data-ps=run]{padding-inline:14px;background:var(--ps-lime);color:#111800}
+#pav-studio [data-ps=run]:hover{background:#ddff7e}
+#pav-studio [data-ps=run] svg{width:14px}
+#pav-studio [data-ps=stop]{border-color:#ffffff29}
+#pav-studio :is(.ps-mobile,.ps-mobile-tabs){display:none}
+#pav-studio .ps-work{display:grid;grid-template-columns:51% 49%;min-height:0}
+#pav-studio :is(.ps-left,.ps-right){display:flex;flex-direction:column;min-width:0;min-height:0}
+#pav-studio .ps-left{border-right:1px solid var(--line)}
+#pav-studio .ps-editor{flex:1;position:relative;min-height:0;background:linear-gradient(90deg,#14151d 52px,#101119 52px)}
+#pav-studio .ps-editor:focus-within{box-shadow:inset 0 0 0 1px #c6f24e30}
+#pav-studio .ps-editor :is(pre,textarea,.ps-gutter){position:absolute;inset:0 0 0 52px;width:calc(100% - 52px);height:100%;overflow:hidden;white-space:pre;overflow-wrap:normal;word-break:normal;text-align:left;padding:18px 17px 32px;font:400 14px/23px var(--code);font-variant-ligatures:none;font-kerning:none;tab-size:2;scrollbar-gutter:stable;text-shadow:none;color:#e4e7f4}
+#pav-studio .ps-editor :is(pre,.ps-gutter){pointer-events:none;user-select:none}
+#pav-studio .ps-editor .ps-gutter{left:0;right:auto;padding:18px 13px 32px 0;scrollbar-gutter:auto;width:52px;text-align:right;font-size:12px;color:#818398;border-right:1px solid #ffffff08}
+#pav-studio .ps-editor pre{padding-right:38px}
+#pav-studio .ps-editor textarea{resize:none;overflow:auto;overscroll-behavior:contain;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--ps-lime);scrollbar-color:#42465a transparent}
+#pav-studio textarea::selection{background:#678aff65;color:transparent}
+#pav-studio .ps-t1{color:#9096ac;font-style:italic}
+#pav-studio .ps-t2{color:#ceef95}
+#pav-studio .ps-t3{color:#dcabff}
+#pav-studio .ps-t4{color:#ffb78c}
+#pav-studio .ps-t5{color:#81d9f6}
+#pav-studio .ps-stage{flex:1;min-height:0;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);background:#090a10;color:var(--muted)}
+#pav-studio iframe{display:block;border:0;width:100%;height:100%;background:#fff}
+#pav-studio :is(.ps-status,.ps-code-footer,.ps-footer){gap:9px;padding:9px 18px;font-size:12px;min-height:39px;background:var(--surface);color:var(--muted);border-top:1px solid var(--line)}
+#pav-studio .ps-status{overflow:auto;max-height:95px;overflow-wrap:anywhere}
+#pav-studio .ps-status:before{content:"";width:7px;height:7px;flex:none;background:currentColor;border-radius:50%}
+#pav-studio .ps-status[data-state=error]{color:#ff9b9f;background:#28161b}
+#pav-studio .ps-status[data-state=running]:before{background:var(--ps-lime)}
+#pav-studio .ps-code-footer{justify-content:space-between;font:500 11px var(--code)}
+#pav-studio .ps-footer{justify-content:space-between;padding-inline:20px;background:#101116}
+#pav-studio .ps-save-state{color:#e0e1e9}
+#pav-studio #ps-projects{position:absolute;top:59px;right:13px;z-index:2;max-height:calc(100% - 68px);width:min(380px,calc(100% - 26px));background:#191b24;border:1px solid #ffffff2b;border-radius:14px;box-shadow:0 18px 70px #000a;padding:18px;overflow:auto;overscroll-behavior:contain}
+#pav-studio .ps-title{justify-content:space-between;font-size:17px}
+#pav-studio [data-ps=back]{font-size:24px;line-height:1}
+#pav-studio #ps-projects p{font-size:13px;line-height:1.55;color:#c5c7d4;margin:9px 0 16px}
+#pav-studio .ps-project-list{font-size:13px;color:var(--muted)}
+#pav-studio .ps-project-list div{display:flex;align-items:center;border-top:1px solid var(--line);padding-block:4px;gap:6px}
+#pav-studio .ps-project-list button:first-child{flex:1;white-space:normal;overflow-wrap:anywhere;display:block;padding:9px;text-align:left;color:#fff}
+#pav-studio .ps-project-list small{display:block;color:var(--muted);font-size:11px;margin-top:4px;font-weight:450}
+#pav-studio .ps-project-list button:last-child{color:#ffacb1}
+#pav-studio #ps-projects h3{font-size:14px;margin:20px 0 11px}
+#pav-studio .ps-examples{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#pav-studio .ps-examples button{white-space:normal;background:#ffffff09;font-size:12px;color:#e0e3eb}
+#pav-studio .ps-examples button:hover{color:var(--ps-lime)}
+@media(max-width:970px){
+ #pav-studio .ps-header{gap:15px;padding:11px 13px}
+ #pav-studio .ps-name{width:min(210px,31%)}
+ #pav-studio .ps-tabs button{padding-inline:11px}
+ #pav-studio .ps-code-footer .ps-shortcuts{display:none}
+}
+@media(max-width:780px){
+ #pav-studio{width:100vw;height:100dvh;border:0;border-radius:0}
+ #pav-studio .ps-header{padding:9px 10px;gap:8px}
+ #pav-studio .ps-actions{gap:1px}
+ #pav-studio .ps-brand span,#pav-studio .ps-actions span,#pav-studio .ps-footer span:last-child{display:none}
+ #pav-studio .ps-name{width:auto;flex:1;min-width:0}
+ #pav-studio .ps-name input{font-size:16px;padding:0 9px}
+ #pav-studio .ps-name svg{display:none}
+ #pav-studio [data-ps=close]{margin-left:2px}
+ #pav-studio .ps-actions button{padding:0}
+ #pav-studio .ps-work{grid-template-columns:100%}
+ #pav-studio .ps-mobile-tabs{display:block;background:var(--surface);border-bottom:1px solid var(--line)}
+ #pav-studio .ps-tabs button{height:44px;flex:1;font-size:12px;padding:0}
+ #pav-studio .ps-menu{padding:7px 10px}
+ #pav-studio .ps-mobile{display:flex;gap:2px}
+ #pav-studio .ps-mobile [aria-pressed=true]{color:var(--ps-lime);background:#c6f24e11}
+ #pav-studio .ps-controls{gap:4px}
+ #pav-studio :is([data-ps=run],[data-ps=live]){padding-inline:7px}
+ #pav-studio[data-view=output] .ps-left,#pav-studio[data-view=code] .ps-right{display:none}
+ #pav-studio .ps-editor :is(pre,textarea){left:38px;width:calc(100% - 38px);padding-left:10px;font-size:14px}
+ #pav-studio .ps-editor .ps-gutter{width:38px;padding-right:9px}
+ #pav-studio .ps-editor{background:linear-gradient(90deg,#14151d 38px,#101119 38px)}
+ #pav-studio .ps-footer{padding:8px 14px;min-height:34px}
+ #pav-studio #ps-projects{top:50px}
+}
+@media(max-width:390px){
+ #pav-studio .ps-menu{padding-inline:6px}
+ #pav-studio .ps-menu button{font-size:12px;padding-inline:6px;gap:4px}
+ #pav-studio .ps-brand{display:none}
+}
+@media(max-height:470px){
+ #pav-studio{height:100dvh}
+ #pav-studio .ps-footer,#pav-studio .ps-code-footer{display:none}
+ #pav-studio .ps-header{padding-block:5px}
+ #pav-studio .ps-menu{padding-block:3px}
+}
+@media(forced-colors:active){
+ #pav-studio .ps-editor pre{display:none}
+ #pav-studio .ps-editor textarea{color:CanvasText;-webkit-text-fill-color:CanvasText}
+}

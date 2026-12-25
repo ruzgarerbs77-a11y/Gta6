@@ -1,266 +1,875 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>İstanbul: Yaya ve Taksi</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>3D BMX</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box;touch-action:none;user-select:none;-webkit-user-select:none}
-body{overflow:hidden;background:#0d2233;color:#fff;font:600 14px "Avenir Next",system-ui,sans-serif}
-canvas{display:block}
-.g{background:rgba(12,28,42,.72);border:1px solid rgba(255,196,40,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff}
-button{font:inherit;border-radius:14px;padding:10px 14px}
-#menu{position:fixed;left:14px;top:50%;transform:translateY(-50%);width:min(330px,92vw);max-height:94vh;overflow:auto;padding:16px;border-radius:18px;touch-action:pan-y}
-#menu h1{font-size:26px;color:#ffc428;margin-bottom:10px}
-#menu button,#menu label{display:block;width:100%;margin-top:7px}
-#menu select,#menu input{float:right;width:55%;touch-action:auto}
-#hud,#pause{display:none}
-#top{position:fixed;left:10px;top:calc(8px + env(safe-area-inset-top));display:flex;gap:8px}
-#map{width:96px;height:96px;border-radius:50%;border:2px solid #ffc428}
-.bar{width:120px;height:8px;background:#0008;margin-bottom:5px;border-radius:4px}
-.bar i{display:block;height:100%;border-radius:4px}
-#msg{position:fixed;top:120px;width:100%;text-align:center;text-shadow:0 2px 4px #000;pointer-events:none}
-.b{position:fixed;width:62px;height:62px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;padding:0}
-.b svg,#pb svg{width:26px;height:26px;fill:none;stroke:#ffc428;stroke-width:2.4;stroke-linejoin:round}
-#pb{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top))}
-#joy{position:fixed;left:24px;bottom:30px;width:120px;height:120px;border-radius:50%}
-#knob{position:absolute;left:35px;top:35px;width:48px;height:48px;border-radius:50%;background:#ffc428}
-#pause{position:fixed;inset:0;background:#0009;flex-direction:column;gap:10px;align-items:center;justify-content:center}
-#pause button{width:230px}
+  html, body { margin:0; height:100%; overflow:hidden; background:#87ceeb; font-family:system-ui,-apple-system,sans-serif; user-select:none; -webkit-user-select:none; touch-action:none; }
+  canvas { display:block; }
+  #loader { position:fixed; inset:0; background:#111; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:100; }
+  #barWrap { width:260px; height:14px; background:#333; border-radius:7px; overflow:hidden; margin-top:12px; }
+  #bar { height:100%; width:0; background:linear-gradient(90deg,#ff7a00,#ffd000); transition:width .15s; }
+  #loadText { font-size:14px; opacity:.85; }
+  #hud { position:fixed; top:12px; left:12px; color:#fff; text-shadow:0 2px 4px #000; font-weight:700; font-size:16px; line-height:1.35; pointer-events:none; z-index:10; }
+  #trickFeed { position:fixed; top:24%; left:50%; transform:translateX(-50%); display:flex; flex-direction:column; align-items:center; gap:4px; pointer-events:none; color:#fff; text-shadow:0 3px 6px #000; z-index:10; }
+  .toast { font-size:28px; font-weight:900; white-space:nowrap; animation:pop 1.6s forwards; }
+  .toast small { display:block; font-size:16px; color:#ffd000; text-align:center; }
+  @keyframes pop { 0%{opacity:0;transform:translateY(12px) scale(.7)} 15%{opacity:1;transform:translateY(0) scale(1.12)} 25%{transform:scale(1)} 80%{opacity:1} 100%{opacity:0;transform:translateY(-34px)} }
+  .ctl { position:fixed; display:flex; align-items:center; justify-content:center; text-align:center; line-height:1.15; font-weight:800; color:#fff; background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.65); border-radius:50%; box-sizing:border-box; touch-action:none; z-index:20; }
+  .ctl.active { background:rgba(255,200,0,.6); }
+  .ctl.edit { outline:2px dashed #ffd000; outline-offset:2px; }
+  .ctl.sel { outline:3px solid #00e0ff; outline-offset:2px; }
+  #gear { position:fixed; top:10px; right:10px; width:46px; height:46px; border-radius:12px; background:rgba(0,0,0,.55); color:#fff; border:none; font-size:24px; z-index:30; cursor:pointer; }
+  #panel { position:fixed; top:64px; right:10px; width:270px; max-width:calc(100vw - 20px); background:rgba(15,15,20,.95); color:#fff; border-radius:12px; padding:14px; z-index:40; display:none; box-sizing:border-box; font-size:14px; }
+  #panel.open { display:block; }
+  #panel button { background:#ff7a00; color:#fff; border:none; border-radius:8px; padding:9px 12px; margin:4px 2px 4px 0; font-weight:700; cursor:pointer; }
+  #panel button.alt { background:#444; }
+  #panel input[type=range] { width:100%; margin-top:4px; }
+  #editBox { display:none; margin-top:8px; border-top:1px solid #333; padding-top:8px; }
+  .hint { font-size:12px; opacity:.7; margin-top:6px; }
 </style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
 </head>
 <body>
-<div id="menu" class="g">
-<h1>İstanbul: Yaya ve Taksi</h1>
-<button class="g" id="start">Oyuna başla</button>
-<label>Kıyafet<select id="outfit"><option value="0">Deri ceket</option><option value="1">Takım elbise</option><option value="2">Sokak stili</option></select></label>
-<label>Taksi rengi<select id="paint"><option value="#ffc20e">Sarı</option><option value="#1c1c22">Siyah</option><option value="#b3202a">Kırmızı</option></select></label>
-<label>Jant<select id="rim"><option value="#cfd4da">Gümüş</option><option value="#d4a32a">Altın</option><option value="#222222">Siyah</option></select></label>
-<label>Zaman<select id="time"><option value="0">Gündüz</option><option value="1">Gün batımı</option><option value="2">Gece</option><option value="3">Sisli Boğaz</option></select></label>
-<label>Hassasiyet<input id="sens" type="range" min="2" max="12" value="6"></label>
-<label>Ses<input id="vol" type="range" min="0" max="100" value="60"></label>
-<label>Grafik<select id="gfx"><option value="0.75">Düşük</option><option value="1" selected>Orta</option><option value="1.5">Yüksek</option></select></label>
+
+<div id="loader">
+  <div style="font-size:22px;font-weight:800;margin-bottom:6px">3D BMX</div>
+  <div id="loadText">Yükleniyor...</div>
+  <div id="barWrap"><div id="bar"></div></div>
 </div>
-<div id="hud">
-<div id="top"><canvas id="map" width="96" height="96"></canvas><div><div class="bar"><i id="hp" style="background:#e5484d"></i></div><div class="bar"><i id="st" style="background:#3ec6a8"></i></div><div id="cash"></div><div id="spd"></div></div></div>
-<button id="pb" class="g" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
-<div id="msg"></div>
-<div id="joy" class="g"><div id="knob"></div></div>
-<div id="btns"></div>
+
+<div id="hud"></div>
+<div id="trickFeed"></div>
+<button id="gear" title="Ayarlar">⚙</button>
+
+<div id="panel">
+  <div style="font-weight:800;font-size:16px;margin-bottom:8px">Ayarlar</div>
+  <button id="btnEdit">Buton Yerlerini Düzenle</button>
+  <div id="editBox">
+    <div>Seçili buton: <b id="selName">–</b></div>
+    <label>Boyut: <span id="sizeVal">–</span> px
+      <input id="size" type="range" min="40" max="150" value="70" />
+    </label>
+    <div style="margin-top:6px">
+      <button id="btnSave">Kaydet</button>
+      <button id="btnCancel" class="alt">İptal</button>
+    </div>
+    <button id="btnReset" class="alt">Varsayılana Sıfırla</button>
+    <div class="hint">Butonları sürükleyerek taşı, bir butona dokunup boyutunu ayarla. Kaydetmeden çıkarsan değişiklikler geri alınır.</div>
+  </div>
+  <div style="margin-top:8px"><button id="btnClose" class="alt">Kapat</button></div>
 </div>
-<div id="pause"><button class="g" id="resume">Devam et</button><button class="g" id="reset">Karakteri yola sıfırla</button><button class="g" id="home">Ana menüye dön</button></div>
+
 <script type="module">
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
-const $=id=>document.getElementById(id),R=(a,b)=>a+Math.random()*(b-a),V=THREE.Vector3;
-const ren=new THREE.WebGLRenderer({antialias:true});
-const quality=()=>{ren.setPixelRatio(Math.min(devicePixelRatio,+$("gfx").value));ren.setSize(innerWidth,innerHeight)};
-quality();document.body.prepend(ren.domElement);
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.3,900);
-addEventListener("resize",()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();quality()});
-const hemi=new THREE.HemisphereLight(0xffffff,0x556655,1.6),sun=new THREE.DirectionalLight(0xffffff,1.8);
-sun.position.set(60,100,30);scene.add(hemi,sun);
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-function tex(draw,rx=1,ry=1){const c=document.createElement("canvas");c.width=c.height=128;draw(c.getContext("2d"));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return t}
-const bricks=(base,line)=>g=>{g.fillStyle=base;g.fillRect(0,0,128,128);g.strokeStyle=line;for(let y=0;y<128;y+=16)for(let x=-32;x<128;x+=32)g.strokeRect(x+(y%32?16:0),y,32,16)};
-const stone=tex(bricks("#b9ab8c","#857a63"),3,3),brick=tex(bricks("#a85a3c","#6e3522"),3,2);
-const winDraw=(bg,on)=>g=>{g.fillStyle=bg;g.fillRect(0,0,128,128);for(let x=12;x<128;x+=32)for(let y=12;y<128;y+=32){g.fillStyle=Math.random()<.4?on:"#26384a";g.fillRect(x,y,14,20)}};
-const walls=["#d9b48f","#8fa9b5","#c9766a","#e3d6bd"].map(c=>new THREE.MeshLambertMaterial({map:tex(winDraw(c,"#ffd872"),2,3),emissive:0xffffff,emissiveMap:tex(winDraw("#000","#ffd872"),2,3),emissiveIntensity:0}));
-const M=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o});
-function mesh(geo,mat,x=0,y=0,z=0,p=scene){const m=new THREE.Mesh(geo,typeof mat=="object"?mat:M(mat));m.position.set(x,y,z);p.add(m);return m}
-const box=(w,h,d,m,x,y,z,p)=>mesh(new THREE.BoxGeometry(w,h,d),m,x,y,z,p);
-const cyl=(a,b,h,m,x,y,z,p,s=16)=>mesh(new THREE.CylinderGeometry(a,b,h,s),m,x,y,z,p);
-const ball=(r,m,x,y,z,p)=>mesh(new THREE.SphereGeometry(r,14,10),m,x,y,z,p);
-const solids=[];
-function solid(x,z,w,d,h){solids.push({x,z,w:w/2,d:d/2,h})}
+/* =====================================================================
+   AYARLAR — model sonuçları beklediğin gibi görünmezse buradan ayarla
+   ===================================================================== */
+const CFG = {
+  BIKE_URL: './bmx_bike.glb',
+  RIDER_URL: './c7c0abe69500425fb98b14b8a7398259.glb',
+  WHEELBASE: 1.0,                                   // model bu aks mesafesine (metre) ölçeklenir
+  RIDER_HEIGHT: 1.55,                               // sürücünün boyu (metre)
+  RIDER_ROT_Y: 0,                                   // sürücü ters bakıyorsa Math.PI yap
+  RIDER_FEET: new THREE.Vector3(0, 0.28, 0.12),     // sürücünün ayak noktası (bisiklet yerel koordinatı)
+  POSE: { thigh: -0.9, knee: 1.1, armUp: -0.9, elbow: -0.5, hips: -0.2, pedalAmp: 0.55 },
+  MAX_SPEED: 17,
+  GRAVITY: 18,
+};
 
-// Kara, deniz, yollar
-const ground=M(0x7d8574);
-box(260,4,360,ground,-170,-2,0);box(160,4,360,ground,160,-2,0);
-const seaGeo=new THREE.PlaneGeometry(120,360,30,60);seaGeo.rotateX(-Math.PI/2);
-mesh(seaGeo,M(0x1d6f8c),20,-1.6,0);
-const asphalt=(w,d,x,z)=>{const h=w>d;const t=tex(g=>{g.fillStyle="#3a3d42";g.fillRect(0,0,128,128);g.fillStyle="#e8e2c8";h?g.fillRect(20,62,60,4):g.fillRect(62,20,4,60)},h?w/10:1,h?1:d/10);box(w,.1,d,M(0xffffff,{map:t}),x,.02,z)};
-asphalt(12,172,-55,20);asphalt(12,172,-160,20);asphalt(117,12,-107.5,100);asphalt(270,12,-25,-60);asphalt(12,240,95,20);
-// Boğaziçi Köprüsü
-const leds=M(0x333333,{emissive:0xff0044});
-for(const x of [-25,65]){for(const z of [-68,-52])box(3,42,3,0xc8ccd0,x,19,z);box(3,3,19,0xc8ccd0,x,38,-60)}
-for(const z of [-67,-53]){const pts=[[-55,1],[-25,40],[20,8],[65,40],[95,1]].map(p=>new V(p[0],p[1],z));mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.3,6),leds);for(let x=-35;x<=75;x+=10){const h=x<-25||x>65?12:8+32*((x-20)/45)**2;cyl(.08,.08,h,0x99a0a8,x,h/2,z)}box(120,1,.3,leds,20,.6,z)}
-// Kız Kulesi
-cyl(9,12,3,0x77736a,20,-.5,50,scene,9);box(8,5,8,M(0xffffff,{map:stone}),20,3.5,50);
-cyl(2.6,3,9,0xece5d6,20,10,50);cyl(3.4,3.4,1,0xd8cfbd,20,14.5,50);cyl(1.6,1.6,2.5,0xffe9a0,20,16.2,50);mesh(new THREE.ConeGeometry(2.4,4,16),0x8c3b2e,20,19.5,50);
-// Galata Kulesi
-const sm=M(0xffffff,{map:stone});
-cyl(7,8,30,sm,-95,15,55);cyl(8,8,1.5,0x8a7d66,-95,30,55);cyl(6,6,5,sm,-95,33,55);mesh(new THREE.ConeGeometry(7,12,20),0x3d4a57,-95,41.5,55);
-for(let a=0;a<8;a++){const w=box(1.2,2.4,.3,0x26384a,-95+Math.sin(a*.785)*6.1,33,55+Math.cos(a*.785)*6.1);w.rotation.y=a*.785}
-solid(-95,55,14,14,30);
-// Cami ve avlu
-function mosque(x,z){box(30,12,24,sm,x,6,z);const dome=(r,dx,y,dz)=>mesh(new THREE.SphereGeometry(r,24,12,0,7,0,1.6),0x7f99a8,x+dx,y,z+dz);dome(10,0,12,0);for(const [a,b] of [[11,0],[-11,0],[0,9],[0,-9]])dome(5,a,11,b);
-for(const a of [-19,19])for(const b of [-15,15]){cyl(1,1.3,34,0xe8e0cf,x+a,17,z+b);cyl(1.8,1.8,.6,0xc9bfa8,x+a,26,z+b);mesh(new THREE.ConeGeometry(1.2,7,12),0x5d7482,x+a,37.5,z+b);solid(x+a,z+b,3,3,34)}solid(x,z,30,24,18)}
-mosque(-108,-105);mosque(150,-110);
-// Kapalıçarşı: içinden geçilen tonozlu sokak
-const bm=M(0xffffff,{map:brick,side:THREE.DoubleSide});
-for(let z=-30;z<=20;z+=10){for(const s of [-1,1]){box(1,5,2,bm,-115+s*5,2.5,z);solid(-115+s*5,z,1,2,5);box(5,3.5,7,[0xb3202a,0x1e7a5a,0x23508c][Math.abs(z/10)%3],-115+s*8,1.75,z+4);solid(-115+s*8,z+4,5,7,3.5)}mesh(new THREE.TorusGeometry(5,.6,8,20,Math.PI),bm,-115,5,z)}
-const vault=mesh(new THREE.CylinderGeometry(5.3,5.3,50,20,1,true,-Math.PI/2,Math.PI),bm,-115,5,-5);vault.rotation.x=-Math.PI/2;
-function sign(t,x,y,z,ry){const tx=tex(g=>{g.fillStyle="#14324a";g.fillRect(0,40,128,48);g.fillStyle="#ffc428";g.font="bold 17px sans-serif";g.textAlign="center";g.fillText(t,64,71,122)});const m=mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshBasicMaterial({map:tx,transparent:true,alphaTest:.5,side:2}),x,y,z);m.rotation.y=ry}
-sign("KAPALIÇARŞI",-115,8,20.8,0);sign("SİMİT FIRINI",-49,4,0,-1.57);sign("BOĞAZ ÇAY EVİ",-49,4,40,-1.57);sign("TAKSİM İLK YARDIM",-70,5,26.2,0);
-box(12,8,10,0xf2f2ee,-70,4,21);solid(-70,21,12,10,8);
-// Binalar
-function house(x,z,w=10,d=10){const h=R(7,18);box(w,h,d,walls[Math.random()*4|0],x,h/2,z);box(w+.6,.5,d+.6,0x9a4a35,x,h,z);solid(x,z,w,d,h)}
-for(let z=-30;z<=80;z+=18){house(-42,z,7,12);house(-144,z);house(112,z);house(-176,z)}
-for(let x=-144;x<=-76;x+=17){house(x,84);house(x,118)}
-for(let i=0;i<9;i++){const b=box(1,R(.7,1),2.5,0x9a8f7c,-80,.4,-35+i*9);solid(b.position.x,b.position.z,1,2.5,1)}
-// Vapur ve martılar
-const ferry=new THREE.Group();scene.add(ferry);box(8,3,22,0xf4f4f0,0,.5,0,ferry);box(6,2.5,14,0xf4f4f0,0,3,0,ferry);box(8.2,.6,22.2,0x23508c,0,0,0,ferry);cyl(1,1,4,0xc9902a,0,6,0,ferry);
-const gulls=[...Array(10)].map((_,i)=>{const g=new THREE.Group();scene.add(g);const w=[-1,1].map(s=>{const p=new THREE.Group();g.add(p);box(1.4,.08,.4,0xffffff,s*.7,0,0,p);return p});return{g,w,i}});
+const LS_KEY = 'bmx_layout_v1';
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
-// Kemikli insan
-function bone(p,x,y,z){const b=new THREE.Bone();b.position.set(x,y,z);p.add(b);return b}
-function limb(p,r,len,m){mesh(new THREE.CapsuleGeometry(r,len-r,4,10),m,0,-len/2,0,p);ball(r*1.05,m,0,0,0,p)}
-function human(shirt,pants){const root=new THREE.Group();scene.add(root);const s=M(shirt),p=M(pants),k=M(0xc99273);
-const hips=bone(root,0,1,0);mesh(new THREE.CapsuleGeometry(.17,.1,4,10),p,0,0,0,hips).scale.z=.7;
-const spine=bone(hips,0,.1,0);cyl(.25,.17,.5,s,0,.25,0,spine).scale.z=.65;const sh=ball(.25,s,0,.5,0,spine);sh.scale.set(1.1,.5,.65);
-const neck=bone(spine,0,.6,0);cyl(.07,.08,.12,k,0,.03,0,neck);ball(.16,k,0,.22,0,neck);ball(.168,0x2b1d14,0,.26,-.03,neck);
-const j={hips,spine,neck};
-for(const [n,x] of [["L",1],["R",-1]]){const a=bone(spine,x*.33,.5,0),e=bone(a,0,-.32,0);limb(a,.085,.32,s);limb(e,.07,.3,s);ball(.075,k,0,-.34,0,e);
-const t=bone(hips,x*.12,-.05,0),q=bone(t,0,-.45,0);limb(t,.11,.45,p);limb(q,.085,.45,p);box(.15,.1,.3,0x1b1b1f,0,-.46,.07,q);Object.assign(j,{["a"+n]:a,["e"+n]:e,["t"+n]:t,["k"+n]:q})}
-const hb=mesh(new THREE.PlaneGeometry(.8,.09),new THREE.MeshBasicMaterial({color:0x44dd66}),0,2.35,0,root);hb.visible=false;
-return{root,j,hb,s,p,hp:100,ph:0,act:null,at:0,y:0,vy:0,dead:0,block:false,state:"walk",cd:0,rag:null}}
-function pose(c,speed,dt){const j=c.j;for(const b of Object.values(j))b.rotation.set(0,0,0);
-c.ph+=dt*speed*2.2;const s=Math.sin(c.ph),a=Math.min(speed/7,1),run=speed>4.5;
-j.tL.rotation.x=-s*a;j.tR.rotation.x=s*a;j.kL.rotation.x=Math.max(0,Math.cos(c.ph))*a*1.6;j.kR.rotation.x=Math.max(0,-Math.cos(c.ph))*a*1.6;
-j.aL.rotation.x=s*a*.9;j.aR.rotation.x=-s*a*.9;j.eL.rotation.x=j.eR.rotation.x=run?-1.4:-.2;j.spine.rotation.x=run?.2:0;j.hips.position.y=1+Math.abs(s)*a*.08;
-if(c.block){j.aL.rotation.set(-1,0,-.2);j.aR.rotation.set(-1,0,.2);j.eL.rotation.x=j.eR.rotation.x=-2}
-if(c.act){c.at+=dt*(c.act=="kick"?2.4:3.4);const k=Math.sin(Math.min(c.at,1)*Math.PI);
-if(c.act=="hook"){j.aR.rotation.set(-1.5*k,k,-.6*k);j.eR.rotation.x=-1.5;j.spine.rotation.y=k*.7}
-if(c.act=="upper"){j.aL.rotation.x=.5-2.4*k;j.eL.rotation.x=-1.8+.5*k;j.spine.rotation.y=-k*.6}
-if(c.act=="straight"){j.aR.rotation.x=-1.6*k;j.eR.rotation.x=-1.6*(1-k);j.spine.rotation.y=k*.8}
-if(c.act=="kick"){j.tR.rotation.x=-1.8*k;j.kR.rotation.x=1.5*(1-k)*k*2;j.spine.rotation.x=-.3*k}
-if(c.at>=1)c.act=null}}
-function knock(c,dir){c.dead=.001;c.hb.visible=false;c.act=null;c.rag={v:dir.clone().multiplyScalar(4),t:Object.entries(c.j).filter(([n])=>n!="hips").map(([,b])=>[b,R(-.9,.9),R(-.5,.5)])}}
-function ragdoll(c,dt){c.dead+=dt;const r=c.rag,k=Math.min(c.dead*2,1),f=Math.min(dt*5,1);move(c.root.position,r.v.x*dt,r.v.z*dt,.4,0);r.v.multiplyScalar(1-3*dt);
-c.root.rotation.x=-Math.PI/2*k*k;c.root.position.y=.25*k;for(const [b,x,z] of r.t){b.rotation.x+=(x-b.rotation.x)*f;b.rotation.z+=(z-b.rotation.z)*f}}
+/* =====================================================================
+   RENDERER / SAHNE
+   ===================================================================== */
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
-const land=(x,z)=>x>-295&&x<235&&Math.abs(z)<178&&(x<-40||x>80||Math.abs(z+60)<6.5);
-function free(x,z,r,y){return land(x,z)&&!solids.some(s=>y<s.h&&Math.abs(x-s.x)<s.w+r&&Math.abs(z-s.z)<s.d+r)}
-function move(p,dx,dz,r,y){let ok=true;if(free(p.x+dx,p.z,r,y))p.x+=dx;else ok=false;if(free(p.x,p.z+dz,r,y))p.z+=dz;else ok=false;return ok}
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x9fd8f0, 60, 260);
 
-// Araçlar
-function car(color,type="taxi",rim="#cfd4da"){const g=new THREE.Group();scene.add(g);const big=type=="bus",len=big?9:4.4,paint=M(color);
-box(2.1,.7,len,paint,0,.8,0,g);box(1.95,big?1.6:.75,big?8.6:2.3,0x2c4356,0,big?1.95:1.5,big?0:-.2,g);box(2,.12,big?8.8:2.4,paint,0,big?2.8:1.93,big?0:-.2,g);
-if(type=="taxi"){box(.8,.25,.35,0xffe066,0,2.1,-.2,g);const d=tex(x=>{for(let i=0;i<16;i++)for(let k=0;k<2;k++){x.fillStyle=(i+k)%2?"#111":"#fff";x.fillRect(i*8,k*64,8,64)}},2,1);box(2.13,.18,len-.4,M(0xffffff,{map:d}),0,.9,0,g)}
-if(type=="dolmus")box(2.13,.25,len,0x23508c,0,.95,0,g);
-for(const x of [-1,1])for(const z of [-1,1]){const w=cyl(.45,.45,.35,0x151518,x,.45,z*len*.33,g);w.rotation.z=1.57;cyl(.23,.23,.37,rim,0,0,0,w)}
-return{g,v:0,wp:0,path:null,type}}
-let taxi;
-const loopA=[[-58,-57],[-58,97],[-157,97],[-157,-57]],loopB=[[-52,-63],[92,-63],[92,-57],[-52,-57]];
-const traffic=[["#ffc20e","taxi",loopA,0],["#f2f2f2","dolmus",loopA,2],["#c8392b","bus",loopA,1],["#ffc20e","taxi",loopB,0],["#f2f2f2","dolmus",loopB,2]].map(([c,t,path,i])=>{const o=car(c,t);o.path=path;o.wp=(i+1)%4;o.g.position.set(path[i][0],0,path[i][1]);return o});
-const npcs=[...Array(14)].map((_,i)=>{const c=human([0x2d6a8f,0xa83f39,0x4c7a3d,0xd0a23c,0x6b4c8a][i%5],[0x222833,0x4a3b2a,0x2f4a63][i%3]);c.angry=i%3==0;spawn(c,i);return c});
-function spawn(c,i){const spots=[[-66,-20],[-66,45],[-115,-10],[-80,70],[-108,-75],[-140,10],[105,0]];const s=spots[i%7];c.root.position.set(s[0]+R(-3,3),0,s[1]+R(-3,3));c.root.rotation.set(0,R(0,6.3),0);Object.assign(c,{hp:100,dead:0,state:"walk",hb:c.hb});c.hb.visible=false;c.hb.scale.x=1}
-let me,inCar=true,cash=0,stam=100,yaw=0,play=false,paused=false,combo=0,comboT=0,shake=0;
-const drops=[],fx=[];
-const beacon=cyl(2,2,30,new THREE.MeshBasicMaterial({color:0x33ff77,transparent:true,opacity:.35}),0,15,0);
-const fares=[[-55,30],[-105,100],[-160,-20],[30,-60],[95,40],[-100,-60],[95,-110]];
-let ride=false,target=0;
-function nextBeacon(){let n;do n=Math.random()*fares.length|0;while(n==target);target=n;beacon.position.set(fares[n][0],15,fares[n][1])}
+const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.05, 1000);
 
-// Ses
-let ac,out,eng,engG,skidG,seaG;
-function audio(){if(ac)return ac.resume();ac=new (window.AudioContext||window.webkitAudioContext)();out=ac.createGain();out.connect(ac.destination);
-eng=ac.createOscillator();eng.type="sawtooth";engG=ac.createGain();engG.gain.value=0;const f=ac.createBiquadFilter();f.frequency.value=400;eng.connect(f).connect(engG).connect(out);eng.start();
-const loop=(freq,type)=>{const b=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;s.loop=true;fl.type=type;fl.frequency.value=freq;g.gain.value=0;s.connect(fl).connect(g).connect(out);s.start();return g};
-skidG=loop(2200,"bandpass");seaG=loop(350,"lowpass")}
-function beep(f,d,type="square",v=.2,end=f){if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(end,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
-let msgT;const say=t=>{$("msg").textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$("msg").textContent="",2500)};
+scene.add(new THREE.HemisphereLight(0xcfe9ff, 0x556070, 0.9));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25, near: 1, far: 150 });
+sun.shadow.bias = -0.0005;
+scene.add(sun, sun.target);
 
-// Girdi
-const held={},joy={x:0,y:0};
-const icon={sol:"M15 4l-8 8 8 8",sag:"M9 4l8 8-8 8",gaz:"M12 20V5M5 11l7-7 7 7",fren:"M12 4v15M5 13l7 7 7-7",el:"M12 3a9 9 0 100 18 9 9 0 100-18M9 17V7h4a3 3 0 010 6H9",turbo:"M13 2L5 14h6l-1 8 9-13h-6z",korna:"M4 10v4h4l8 5V5l-8 5zM19 9v6",in:"M10 4H4v16h6M9 12h12M16 7l5 5-5 5",yumruk:"M5 11V7h4V5h5v2h5v8l-4 4H8l-3-4zM9 7v5M14 7v5",tekme:"M8 3v9l7 3h6v5h-8l-9-5M15 6l5-2",blok:"M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z",zipla:"M5 14l7-7 7 7M5 21h14",kos:"M5 5l7 7-7 7M13 5l7 7-7 7",bin:"M3 16v-4l3-5h12l3 5v4zM6 16v3M18 16v3"};
-function btn(id,label,pos,mode){const b=document.createElement("button");b.id="b_"+id;b.className="b g "+mode;b.style.cssText=pos;b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${icon[id]}"/></svg>${label}`;
-b.onpointerdown=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch{}held[id]=true;press(id)};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>held[id]=false;$("btns").append(b)}
-const at=(r,b)=>`right:${r}px;bottom:${b}px`;
-btn("sol","SOL","left:16px;bottom:30px","c");btn("sag","SAĞ","left:90px;bottom:30px","c");
-btn("gaz","GAZ",at(12,30),"c");btn("fren","GERİ",at(82,30),"c");btn("el","EL FRENİ",at(152,30),"c");btn("turbo","TURBO",at(12,100),"c");btn("korna","KORNA",at(82,100),"c");btn("in","ARAÇTAN İN",at(12,170),"c");
-btn("yumruk","YUMRUK",at(12,30),"f");btn("tekme","TEKME",at(82,30),"f");btn("blok","BLOK",at(152,30),"f");btn("zipla","ZIPLA",at(12,100),"f");btn("kos","KOŞ",at(82,100),"f");btn("bin","ARACA BİN",at(12,170),"f");
-function mode(){document.querySelectorAll(".c").forEach(e=>e.style.display=inCar?"flex":"none");document.querySelectorAll(".f").forEach(e=>e.style.display=inCar?"none":"flex");$("joy").style.display=inCar?"none":"block";for(const k in held)held[k]=false;joy.x=joy.y=0;$("knob").style.transform=""}
-const nearest=()=>[taxi,...traffic].find(c=>c.g.position.distanceTo(me.root.position)<(c.type=="bus"?6:4));
-function press(id){
-if(id=="korna")beep(392,.4);
-if(id=="in"&&inCar){if(Math.abs(taxi.v)>3)return say("İnmek için önce yavaşla");const a=taxi.g.rotation.y,p=taxi.g.position;
-const s=[1,-1].find(s=>free(p.x+Math.cos(a)*2*s,p.z-Math.sin(a)*2*s,.4,0));if(!s)return say("Kapının önü kapalı");
-inCar=false;taxi.v=0;me.root.visible=true;me.root.position.set(p.x+Math.cos(a)*2*s,0,p.z-Math.sin(a)*2*s);me.root.rotation.y=a;yaw=a;mode()}
-if(inCar||me.dead)return;
-if(id=="bin"){const c=nearest();if(!c)return;if(c!=taxi){const i=traffic.indexOf(c);traffic[i]=taxi;taxi.path=null;taxi=c;c.path=null}c.v=0;inCar=true;me.root.visible=false;beep(120,.2,"sine",.4);mode()}
-if(id=="zipla"&&me.y==0)me.vy=6;
-if((id=="yumruk"||id=="tekme")&&!me.act&&stam>8){stam-=8;me.at=0;if(id=="tekme")me.act="kick";else{combo=comboT>0?(combo+1)%3:0;comboT=1;me.act=["hook","upper","straight"][combo]}
-setTimeout(()=>strike(id=="tekme"?28:[14,18,24][combo]),130)}}
-function strike(dmg){const p=me.root.position,f=new V(Math.sin(me.root.rotation.y),0,Math.cos(me.root.rotation.y));
-for(const n of npcs){const d=n.root.position.clone().sub(p);if(n.dead||d.length()>2||d.normalize().dot(f)<.3)continue;n.hp-=dmg;beep(160,.12,"square",.4,50);shake=.2;
-const s=ball(.2,new THREE.MeshBasicMaterial({color:0xffe066}),n.root.position.x,1.5,n.root.position.z);fx.push({s,t:.2});
-n.state=n.angry?"fight":"flee";if(n.hp<=0){knock(n,f);const c=box(.5,.08,.3,0x58b96b,n.root.position.x+f.x,.15,n.root.position.z+f.z);drops.push({c,v:20+(Math.random()*60|0)})}break}}
-const pad=$("joy");let jid=null,look=null;
-const stick=e=>{const r=pad.getBoundingClientRect();let x=(e.clientX-r.left-60)/45,y=(e.clientY-r.top-60)/45,l=Math.hypot(x,y);if(l>1){x/=l;y/=l}joy.x=x;joy.y=y;$("knob").style.transform=`translate(${x*40}px,${y*40}px)`};
-pad.onpointerdown=e=>{jid=e.pointerId;try{pad.setPointerCapture(jid)}catch{}stick(e)};pad.onpointermove=e=>{if(e.pointerId==jid)stick(e)};
-pad.onpointerup=pad.onpointercancel=()=>{jid=null;joy.x=joy.y=0;$("knob").style.transform=""};
-const cv=ren.domElement;cv.onpointerdown=e=>look={id:e.pointerId,x:e.clientX};cv.onpointermove=e=>{if(look&&e.pointerId==look.id){yaw-=(e.clientX-look.x)*$("sens").value/1000;look.x=e.clientX}};cv.onpointerup=cv.onpointercancel=()=>look=null;
+function gridTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#4a4d52'; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = '#2c2e31'; g.lineWidth = 6; g.strokeRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(400, 400);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(3000, 3000),
+  new THREE.MeshStandardMaterial({ map: gridTexture(), roughness: 0.95 })
+);
+ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
+ground.name = 'ground';
+scene.add(ground);
 
-// Menü
-function dress(){if(me)scene.remove(me.root);const o=[[0x3b2417,0x23344d],[0x1f2633,0x1f2633],[0xd9542b,0x555d66]][$("outfit").value];me=human(...o);me.root.visible=!inCar}
-function paintTaxi(){const p=taxi?taxi.g.position.clone():new V(-52,0,0),a=taxi?taxi.g.rotation.y:0;if(taxi)scene.remove(taxi.g);taxi=car($("paint").value,"taxi",$("rim").value);taxi.g.position.copy(p);taxi.g.rotation.y=a}
-function sky(){const [c,h,s,f,e]=[[0x9fd3ee,1.6,1.8,700,0],[0xf29a66,1.1,1.2,600,.35],[0x0b1530,.45,.25,450,1],[0xb9c4c9,1.3,.6,170,.2]][$("time").value];scene.background=new THREE.Color(c);scene.fog=new THREE.Fog(c,30,f);hemi.intensity=h;sun.intensity=s;walls.forEach(w=>w.emissiveIntensity=e)}
-$("outfit").onchange=dress;$("paint").onchange=$("rim").onchange=paintTaxi;$("time").onchange=sky;$("gfx").onchange=quality;
-dress();paintTaxi();sky();nextBeacon();
-$("start").onclick=()=>{audio();out.gain.value=$("vol").value/100;play=true;paused=false;$("menu").style.display="none";$("hud").style.display="block";mode();say("Yeşil ışığa git ve yolcu al")};
-$("pb").onclick=()=>{paused=true;$("pause").style.display="flex";ac.suspend()};
-const unpause=()=>{paused=false;$("pause").style.display="none";ac.resume()};
-$("resume").onclick=unpause;
-$("reset").onclick=()=>{unpause();taxi.v=0;if(inCar){taxi.g.position.set(-52,0,0);taxi.g.rotation.y=0}else me.root.position.set(-62,0,0)};
-$("home").onclick=()=>{unpause();play=false;$("hud").style.display="none";$("menu").style.display="block"};
+/* Oyun kökü: fizik konumu + yönelim burada */
+const bikeRoot = new THREE.Group();
+bikeRoot.rotation.order = 'YXZ';
+scene.add(bikeRoot);
 
-function drive(dt){const g=taxi.g;let top=held.turbo&&stam>0?40:24;if(held.turbo)stam=Math.max(0,stam-25*dt);
-if(held.gaz)taxi.v+=(held.turbo?24:14)*dt;if(held.fren)taxi.v-=(taxi.v>0?28:8)*dt;taxi.v*=1-(held.el?2.5:.4)*dt;taxi.v=THREE.MathUtils.clamp(taxi.v,-8,top);
-const turn=(held.sol?1:0)-(held.sag?1:0);g.rotation.y+=turn*dt*(held.el?2.6:1.7)*THREE.MathUtils.clamp(taxi.v/8,-1,1);
-if(!move(g.position,Math.sin(g.rotation.y)*taxi.v*dt,Math.cos(g.rotation.y)*taxi.v*dt,1.6,0)){if(Math.abs(taxi.v)>6)beep(90,.2,"square",.3,40);taxi.v*=-.25}
-let d=g.rotation.y-yaw;yaw+=Math.atan2(Math.sin(d),Math.cos(d))*Math.min(1,dt*4);
-if(beacon.position.distanceTo(new V(g.position.x,15,g.position.z))<5&&Math.abs(taxi.v)<4){if(ride){cash+=150;say("Yolcu bırakıldı: 150 TRY")}else say("Yolcu bindi, yeşil ışığa götür");ride=!ride;beep(880,.3,"sine",.3,1320);nextBeacon()}}
-let stepT=0;
-function walk(dt){const p=me.root.position;if(me.dead){ragdoll(me,dt);if(me.dead>3){me.dead=0;me.hp=100;me.root.rotation.set(0,0,0);p.set(-70,0,29);say("Taksim İlk Yardım: tedavi edildin")}return}
-const m=Math.min(1,Math.hypot(joy.x,joy.y));me.block=!!held.blok;
-const run=(held.kos||m>.95)&&stam>1&&m>.1,sp=me.block?0:m*(run?7:3.5);stam=THREE.MathUtils.clamp(stam+(run?-14:12)*dt,0,100);
-if(sp>.1){const dx=Math.sin(yaw)*-joy.y-Math.cos(yaw)*joy.x,dz=Math.cos(yaw)*-joy.y+Math.sin(yaw)*joy.x,a=Math.atan2(dx,dz);me.root.rotation.y=a;move(p,Math.sin(a)*sp*dt,Math.cos(a)*sp*dt,.4,me.y);
-stepT+=dt*sp;if(stepT>1.6&&me.y==0){stepT=0;beep(90,.05,"triangle",.15,50)}}
-me.vy-=16*dt;me.y=Math.max(0,me.y+me.vy*dt);if(me.y==0)me.vy=0;p.y=me.y;pose(me,sp,dt);
-$("b_bin").style.display=nearest()?"flex":"none"}
-function people(dt){const p=me.root.position;npcs.forEach((n,i)=>{if(n.dead){ragdoll(n,dt);if(n.dead>15)spawn(n,i);return}
-const q=n.root.position,d=q.distanceTo(p),to=Math.atan2(p.x-q.x,p.z-q.z);let sp=1.2;n.block=false;n.cd-=dt;
-if(n.state!="walk"&&(inCar||me.dead||d>30))n.state="walk";
-if(n.state=="flee"){n.root.rotation.y=to+Math.PI;sp=5.5}
-if(n.state=="fight"){n.root.rotation.y=to;sp=d>1.5?3:0;if(d<1.8){n.block=n.cd>.7;if(n.cd<=0){n.cd=1.4;n.act=Math.random()<.3?"kick":"straight";n.at=0;setTimeout(()=>{if(n.dead||me.dead||inCar||q.distanceTo(me.root.position)>2)return;me.hp-=me.block?2:10;beep(130,.1,"square",.35,50);shake=.25;if(me.hp<=0){me.hp=0;cash=Math.max(0,cash-50);knock(me,new V(Math.sin(to),0,Math.cos(to)))}},200)}}}
-if(sp&&!move(q,Math.sin(n.root.rotation.y)*sp*dt,Math.cos(n.root.rotation.y)*sp*dt,.4,0))n.root.rotation.y+=R(1.5,4);
-if(inCar&&Math.abs(taxi.v)>6&&q.distanceTo(taxi.g.position)<2.2){knock(n,new V(Math.sin(taxi.g.rotation.y),0,Math.cos(taxi.g.rotation.y)).multiplyScalar(2));return}
-pose(n,sp,dt);n.hb.visible=d<9;n.hb.scale.x=Math.max(.01,n.hp/100);n.hb.quaternion.copy(n.root.quaternion).invert().multiply(cam.quaternion)})}
-function cars(dt){for(const c of traffic){if(!c.path)continue;const [x,z]=c.path[c.wp],g=c.g,dx=x-g.position.x,dz=z-g.position.z,d=Math.hypot(dx,dz),ux=dx/d,uz=dz/d;
-const blocked=[inCar?taxi.g:me.root,...traffic.filter(o=>o!=c).map(o=>o.g)].some(o=>{const a=o.position.x-g.position.x,b=o.position.z-g.position.z,f=a*ux+b*uz;return f>0&&f<8&&Math.abs(a*uz-b*ux)<1.8});
-if(d<1.5){c.wp=(c.wp+1)%c.path.length;continue}if(!blocked){g.position.x+=ux*9*dt;g.position.z+=uz*9*dt}g.rotation.y=Math.atan2(dx,dz)}}
-const mc=$("map").getContext("2d");
-function radar(){const o=inCar?taxi.g.position:me.root.position,s=.6;mc.fillStyle="#3d4a43";mc.fillRect(0,0,96,96);mc.save();mc.translate(48,48);mc.rotate(yaw+Math.PI);mc.scale(s,s);mc.translate(-o.x,-o.z);
-mc.fillStyle="#1d6f8c";mc.fillRect(-40,-180,120,360);mc.fillStyle="#aaa";mc.fillRect(-160,-66,255,12);mc.fillRect(-61,-60,12,160);mc.fillRect(-166,-60,12,160);mc.fillRect(-160,94,105,12);mc.fillRect(89,-100,12,240);
-const dot=(p,c)=>{mc.fillStyle=c;mc.fillRect(p.x-3,p.z-3,6,6)};npcs.forEach(n=>dot(n.root.position,n.state=="fight"?"#f44":"#fff"));dot(taxi.g.position,"#ffc428");
-let bx=beacon.position.x-o.x,bz=beacon.position.z-o.z,k=Math.min(1,70/Math.hypot(bx,bz));dot({x:o.x+bx*k,z:o.z+bz*k},"#3f7");mc.restore();mc.fillStyle="#fff";mc.beginPath();mc.moveTo(48,41);mc.lineTo(53,53);mc.lineTo(43,53);mc.fill()}
+const rig = {
+  ready: false, R: 0.25, WB: CFG.WHEELBASE,
+  rearSpin: null, frontSteer: null, frontSpin: null,
+  barsPivot: null, crankPivot: null,
+  riderRoot: null, riderBaseY: 0, bones: null,
+};
 
-const clock=new THREE.Clock(),sp0=seaGeo.attributes.position;let T=0;
-ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05);if(paused)return;T+=dt;
-for(let i=0;i<sp0.count;i++)sp0.setY(i,Math.sin(sp0.getX(i)*.2+T*1.5)*.35+Math.cos(sp0.getZ(i)*.15+T)*.35);sp0.needsUpdate=true;
-ferry.position.set(52,-.5,((T*5)%320)-160);gulls.forEach(({g,w,i})=>{const a=T*.3+i;g.position.set(20+Math.cos(a)*(20+i*3),22+i+Math.sin(T+i),20+Math.sin(a)*(40+i*4));g.rotation.y=-a;w[0].rotation.z=-Math.sin(T*6+i)*.5;w[1].rotation.z=Math.sin(T*6+i)*.5});
-leds.emissive.setHSL($("time").value=="2"?(T*.08)%1:0,.9,$("time").value=="2"?.5:.15);
-cars(dt);
-if(play){comboT-=dt;if(inCar)drive(dt);else walk(dt);people(dt);
-for(let i=drops.length;i--;){const d=drops[i];d.c.rotation.y+=dt*3;const who=inCar?taxi.g:me.root;if(d.c.position.distanceTo(who.position)<1.5){cash+=d.v;say("+"+d.v+" TRY");beep(1000,.2,"sine",.3,1600);scene.remove(d.c);drops.splice(i,1)}}
-for(let i=fx.length;i--;){const f=fx[i];f.t-=dt;f.s.scale.addScalar(dt*8);if(f.t<0){scene.remove(f.s);fx.splice(i,1)}}
-const t=inCar?taxi.g.position:me.root.position,dist=inCar?10:5.5,h=inCar?4.5:3;shake*=1-6*dt;
-cam.position.lerp(new V(t.x-Math.sin(yaw)*dist+R(-shake,shake),h+(inCar?0:me.y),t.z-Math.cos(yaw)*dist+R(-shake,shake)),Math.min(1,dt*8));cam.lookAt(t.x,1.6,t.z);
-$("hp").style.width=me.hp+"%";$("st").style.width=stam+"%";$("cash").textContent=cash+" TRY";$("spd").textContent=inCar?Math.round(Math.abs(taxi.v)*3.6)+" KM/H":"";radar()}
-else{cam.position.set(20+Math.sin(T*.12)*65,28,50+Math.cos(T*.12)*65);cam.lookAt(20,8,20)}
-if(ac){const on=play&&inCar;eng.frequency.value=45+Math.abs(taxi.v)*5;engG.gain.value=on?.06:0;skidG.gain.value=on&&held.el&&Math.abs(taxi.v)>6?.15:0;seaG.gain.value=.05+Math.sin(T*.7)*.02;out.gain.value=$("vol").value/100}
-ren.render(scene,cam)});
+/* =====================================================================
+   DURUM & GİRDİ
+   ===================================================================== */
+const S = {
+  x: 0, z: 0, y: 0, vy: 0,
+  heading: 0, speed: 0, onGround: true, steer: 0,
+  pitch: 0, manualT: 0, airT: 0,
+  spinAngle: 0, spinTarget: 0,
+  barT: -1, barAngle: 0,
+  wheelAng: 0, crank: 0, pedalAmt: 0, crouch: 0,
+  combo: 0, score: 0, cam: 0, lastTrick: '-',
+};
+
+const input = { left:false, right:false, pedal:false, brake:false, hop:false, manual:false, barspin:false, spin180:false, spin360:false, cam:false };
+const KEYS = {
+  ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right',
+  ArrowUp:'pedal', KeyW:'pedal', ArrowDown:'brake', KeyS:'brake',
+  Space:'hop', ShiftLeft:'manual', ShiftRight:'manual',
+  KeyQ:'barspin', KeyE:'spin180', KeyR:'spin360', KeyC:'cam',
+};
+const EDGE = new Set(['hop', 'barspin', 'spin180', 'spin360', 'cam']);
+let editMode = false;
+
+function setInput(a, v) {
+  if (input[a] === v) return;
+  input[a] = v;
+  if (btn[a]) btn[a].classList.toggle('active', v);
+  if (v && EDGE.has(a)) onPress(a);
+}
+
+function onPress(a) {
+  if (!rig.ready) return;
+  if (a === 'hop') { if (S.onGround) jump(); }
+  else if (a === 'barspin') { if (!S.onGround && S.barT < 0) S.barT = 0; }
+  else if (a === 'spin180') { if (!S.onGround) S.spinTarget += Math.PI; }
+  else if (a === 'spin360') { if (!S.onGround) S.spinTarget += 2 * Math.PI; }
+  else if (a === 'cam') setCam(1 - S.cam);
+}
+
+addEventListener('keydown', e => {
+  if (editMode) return;
+  const a = KEYS[e.code];
+  if (!a) return;
+  e.preventDefault();
+  setInput(a, true);
+});
+addEventListener('keyup', e => {
+  const a = KEYS[e.code];
+  if (a) setInput(a, false);
+});
+addEventListener('blur', () => Object.keys(input).forEach(a => setInput(a, false)));
+
+/* =====================================================================
+   HUD / BİLDİRİM
+   ===================================================================== */
+function feed(title, pts, sub = '') {
+  const d = document.createElement('div');
+  d.className = 'toast';
+  d.innerHTML = `${title}${pts ? ` <span style="color:#ffd000">+${pts}</span>` : ''}${sub ? `<small>${sub}</small>` : ''}`;
+  $('trickFeed').appendChild(d);
+  setTimeout(() => d.remove(), 1700);
+}
+
+function addScore(pts, title, sub = '') {
+  const mult = 1 + Math.min(S.combo, 8) * 0.25;
+  const add = Math.round(pts * mult);
+  S.score += add;
+  S.lastTrick = title;
+  feed(title, add, sub);
+}
+
+function bail() {
+  S.combo = 0;
+  S.speed *= 0.5;
+  S.lastTrick = 'BAIL';
+  feed('BAIL!', 0);
+}
+
+/* =====================================================================
+   HAREKET MEKANİĞİ
+   ===================================================================== */
+function jump() {
+  S.vy = 7.4;
+  S.onGround = false;
+  S.airT = 0;
+  S.crouch = 1;
+  if (S.speed > 2) addScore(20, 'BUNNY HOP');
+}
+
+function land() {
+  S.y = 0; S.vy = 0; S.onGround = true;
+
+  if (S.spinTarget > 0) {
+    const n = Math.round(S.spinTarget / Math.PI);
+    const clean = Math.abs(S.spinAngle - S.spinTarget) < 0.5;
+    S.heading += S.spinAngle;          // görsel açıyı koruyarak yönü kalıcılaştır
+    S.spinAngle = 0;
+    S.spinTarget = 0;
+    if (clean) { S.combo++; addScore(120 * n + 60 * (n - 1), `${n * 180}° SPIN`); }
+    else bail();
+  }
+  if (S.barT >= 0) { S.barT = -1; S.barAngle = 0; }
+  if (S.airT > 0.7) addScore(Math.round(S.airT * 30), 'AIR', `${S.airT.toFixed(1)} sn`);
+  S.airT = 0;
+}
+
+function update(dt) {
+  if (!rig.ready) return;
+
+  /* Direksiyon girdisi */
+  const steerIn = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+  S.steer += (steerIn - S.steer) * Math.min(1, dt * 8);
+
+  /* Hız */
+  if (S.onGround) {
+    if (input.pedal) S.speed = Math.min(CFG.MAX_SPEED, S.speed + 7 * dt);
+    if (input.brake) S.speed = Math.max(0, S.speed - 16 * dt);
+    if (!input.pedal && !input.brake) S.speed *= Math.exp(-0.18 * dt);
+  } else {
+    S.speed *= Math.exp(-0.02 * dt);
+  }
+
+  /* Dönüş ve konum */
+  S.heading -= S.steer * (S.onGround ? 2.2 : 0.8) * Math.min(1, S.speed / 5) * dt;
+  S.x += Math.sin(S.heading) * S.speed * dt;
+  S.z += Math.cos(S.heading) * S.speed * dt;
+
+  /* Havada */
+  if (!S.onGround) {
+    S.airT += dt;
+    S.vy -= CFG.GRAVITY * dt;
+    S.y += S.vy * dt;
+    if (S.y <= 0 && S.vy <= 0) land();
+    if (S.spinTarget > 0) {
+      const d = S.spinTarget - S.spinAngle;
+      S.spinAngle += Math.sign(d) * Math.min(Math.abs(d), 9 * dt);
+    }
+  }
+
+  /* Barspin: gidon kendi ekseninde 360° */
+  if (S.barT >= 0) {
+    S.barT += dt;
+    S.barAngle = 2 * Math.PI * Math.min(1, S.barT / 0.55);
+    if (S.barT >= 0.55) {
+      S.barT = -1; S.barAngle = 0;
+      S.combo++;
+      addScore(100, 'BARSPIN');
+    }
+  }
+
+  /* Manual: ön tekerleği kaldır */
+  const wantManual = input.manual && S.onGround && S.speed > 2.5;
+  const pitchTarget = wantManual ? 0.42 : 0;
+  S.pitch += (pitchTarget - S.pitch) * Math.min(1, dt * 7);
+  if (wantManual) S.manualT += dt;
+  else if (S.manualT > 0) {
+    if (S.manualT > 0.8) {
+      S.combo++;
+      addScore(Math.round(S.manualT * 60), 'MANUAL', `${S.manualT.toFixed(1)} sn`);
+    }
+    S.manualT = 0;
+  }
+
+  /* Tekerlek ve pedal */
+  S.wheelAng += (S.speed * dt) / rig.R;
+  const pedalling = S.onGround && input.pedal;
+  if (pedalling) S.crank += (5 + S.speed) * dt;
+  S.pedalAmt += ((pedalling ? 1 : 0) - S.pedalAmt) * Math.min(1, dt * 5);
+  S.crouch = Math.max(0, S.crouch - dt * 3.5);
+
+  /* Görsel dönüşümler */
+  bikeRoot.position.set(S.x, S.y, S.z);
+  bikeRoot.rotation.set(-S.pitch, S.heading + S.spinAngle, -S.steer * 0.16 * Math.min(1, S.speed / 8));
+  rig.rearSpin.rotation.x = S.wheelAng;
+  rig.frontSpin.rotation.x = S.wheelAng;
+  rig.frontSteer.rotation.y = -S.steer * 0.5;
+  rig.barsPivot.rotation.y = S.barAngle;
+  rig.crankPivot.rotation.x = -S.crank;
+  rig.riderRoot.position.y = rig.riderBaseY - S.crouch * 0.1 + (S.onGround ? 0 : 0.02);
+
+  /* Sürücü pozu (kemik varsa) */
+  if (rig.bones) {
+    const B = rig.bones, P = CFG.POSE, cr = S.crouch;
+    const air = S.onGround ? 0 : 0.25;
+    const legR = Math.sin(S.crank) * P.pedalAmp * S.pedalAmt;
+    const legL = Math.sin(S.crank + Math.PI) * P.pedalAmp * S.pedalAmt;
+    setBones(B.thighR, P.thigh - cr * 0.5 - air + legR);
+    setBones(B.thighL, P.thigh - cr * 0.5 - air + legL);
+    setBones(B.calfR, P.knee + cr * 0.6 + Math.max(0, legR) * 0.3);
+    setBones(B.calfL, P.knee + cr * 0.6 + Math.max(0, legL) * 0.3);
+    setBones(B.armR, P.armUp + cr * 0.3);
+    setBones(B.armL, P.armUp + cr * 0.3);
+    setBones(B.forearmR, P.elbow);
+    setBones(B.forearmL, P.elbow);
+    setBones(B.hips, P.hips - cr * 0.3);
+  }
+
+  /* Güneş gölgesi oyuncuyu takip etsin */
+  sun.position.set(S.x + 20, 40, S.z + 12);
+  sun.target.position.set(S.x, 0, S.z);
+
+  /* HUD */
+  hudT += dt;
+  if (hudT > 0.2) {
+    hudT = 0;
+    $('hud').innerHTML =
+      `SKOR: <b>${S.score}</b><br>` +
+      `HIZ: ${Math.round(S.speed * 3.6)} km/s<br>` +
+      `COMBO: x${(1 + Math.min(S.combo, 8) * 0.25).toFixed(2)}<br>` +
+      `<span style="opacity:.8">Son: ${S.lastTrick}</span>`;
+  }
+}
+let hudT = 0;
+
+/* =====================================================================
+   KAMERA
+   ===================================================================== */
+function setCam(v) {
+  S.cam = v;
+  if (rig.riderRoot) rig.riderRoot.visible = v === 0;
+  if (btn.cam) btn.cam.innerHTML = `KAMERA<br>${v ? '1.ŞAHIS' : '3.ŞAHIS'}`;
+}
+
+function updateCamera(dt) {
+  bikeRoot.updateMatrixWorld(true);
+  if (S.cam === 0) {
+    const bx = bikeRoot.position;
+    const back = new THREE.Vector3(-Math.sin(S.heading), 0, -Math.cos(S.heading));
+    const desired = bx.clone().addScaledVector(back, 4.6).add(new THREE.Vector3(0, 2.4, 0));
+    camera.position.lerp(desired, 1 - Math.exp(-dt * 5));
+    camera.lookAt(bx.x, bx.y + 1.0, bx.z);
+  } else {
+    camera.position.copy(bikeRoot.localToWorld(new THREE.Vector3(0, 1.5, 0.05)));
+    camera.lookAt(bikeRoot.localToWorld(new THREE.Vector3(0, 1.0, 1.4)));
+  }
+}
+
+/* =====================================================================
+   KEMİK (RIG) YARDIMCILARI
+   ===================================================================== */
+const _q = new THREE.Quaternion(), _e = new THREE.Euler();
+function setBone(b, x, y = 0, z = 0) {
+  if (!b) return;
+  _e.set(x, y, z);
+  _q.setFromEuler(_e);
+  b.quaternion.copy(b.userData.rest).multiply(_q);
+}
+function setBones(list, x, y = 0, z = 0) { list.forEach(b => setBone(b, x, y, z)); }
+
+function sideOf(n) {
+  if (/left|(^|[^a-z])l([^a-z]|$)/i.test(n)) return 'L';
+  if (/right|(^|[^a-z])r([^a-z]|$)/i.test(n)) return 'R';
+  return null;
+}
+
+/* =====================================================================
+   MODEL YARDIMCILARI
+   ===================================================================== */
+const WHEEL_RE = /wheel|tyre|tire|rim/i;
+
+// Adı eşleşen, kendisinden önce eşleşen bir ata düğümü olmayan en üst düğümleri döndürür
+function nodesMatching(root, re) {
+  const out = [];
+  root.traverse(o => {
+    if (o === root || !re.test(o.name || '')) return;
+    let p = o.parent, nested = false;
+    for (; p && p !== root; p = p.parent) {
+      if (re.test(p.name || '')) { nested = true; break; }
+    }
+    if (!nested) out.push(o);
+  });
+  return out;
+}
+
+function boxCenter(nodes, fallback) {
+  if (!nodes.length) return fallback.clone();
+  const b = new THREE.Box3();
+  nodes.forEach(n => b.expandByObject(n));
+  return b.getCenter(new THREE.Vector3());
+}
+
+function measureWheels(frame) {
+  frame.updateMatrixWorld(true);
+  const nodes = nodesMatching(frame, WHEEL_RE);
+  if (nodes.length < 2) return null;
+  const items = nodes.map(o => {
+    const b = new THREE.Box3().setFromObject(o);
+    return { o, c: b.getCenter(new THREE.Vector3()), s: b.getSize(new THREE.Vector3()) };
+  });
+  const spread = k => { const v = items.map(i => i.c[k]); return Math.max(...v) - Math.min(...v); };
+  const axis = spread('z') >= spread('x') ? 'z' : 'x';
+  const lo = Math.min(...items.map(i => i.c[axis]));
+  const hi = Math.max(...items.map(i => i.c[axis]));
+  const mid = (lo + hi) / 2;
+  const rearI = items.filter(i => i.c[axis] < mid);
+  const frontI = items.filter(i => i.c[axis] >= mid);
+  if (!rearI.length || !frontI.length) return null;
+  const avg = arr => arr.reduce((a, i) => a.add(i.c), new THREE.Vector3()).multiplyScalar(1 / arr.length);
+  const rad = arr => Math.max(...arr.map(i => Math.max(i.s.x, i.s.y, i.s.z))) / 2;
+  return {
+    axis, rearC: avg(rearI), frontC: avg(frontI),
+    R: (rad(rearI) + rad(frontI)) / 2,
+    rearNodes: rearI.map(i => i.o), frontNodes: frontI.map(i => i.o),
+  };
+}
+
+function estimateWheels(frame) {
+  const box = new THREE.Box3().setFromObject(frame);
+  const size = box.getSize(new THREE.Vector3());
+  const c = box.getCenter(new THREE.Vector3());
+  const axis = size.z >= size.x ? 'z' : 'x';
+  const R = size.y * 0.3;
+  const mk = v => { const p = c.clone(); p[axis] = v; p.y = box.min.y + R; return p; };
+  console.warn('[BMX] Bisiklet tekerlekleri isimden bulunamadı; boyuttan tahmin ediliyor. Tekerlek düğümlerinin adını "wheel" içerecek şekilde değiştirmen önerilir.');
+  return { axis, rearC: mk(box.min[axis] + R), frontC: mk(box.max[axis] - R), R, rearNodes: [], frontNodes: [] };
+}
+
+// Gidon, ön tekerleğe daha yakınsa, ön/arka tarafı değiştir
+function pickFront(frame, m) {
+  const bars = nodesMatching(frame, /bar|handle|gidon/i);
+  if (bars.length) {
+    const bc = boxCenter(bars, m.frontC);
+    if (Math.abs(bc[m.axis] - m.rearC[m.axis]) < Math.abs(bc[m.axis] - m.frontC[m.axis])) {
+      [m.rearC, m.frontC] = [m.frontC, m.rearC];
+      [m.rearNodes, m.frontNodes] = [m.frontNodes, m.rearNodes];
+    }
+  }
+  return m;
+}
+
+function analyzeFrame(frame) {
+  return pickFront(frame, measureWheels(frame) || estimateWheels(frame));
+}
+
+// GLB bisikleti: yönünü ayarla, aks mesafesine ölçekle, arka aksı (0,R,0) noktasına oturt
+function fitBikeFromGLB(gltf) {
+  const frame = new THREE.Group();
+  frame.add(gltf.scene);
+
+  let m = analyzeFrame(frame);
+  const d = m.frontC[m.axis] - m.rearC[m.axis];
+  if (m.axis === 'z') { if (d < 0) frame.rotation.y = Math.PI; }
+  else frame.rotation.y = d > 0 ? -Math.PI / 2 : Math.PI / 2;
+
+  m = analyzeFrame(frame);
+  const WB0 = Math.abs(m.frontC.z - m.rearC.z) || 1;
+  frame.scale.setScalar(CFG.WHEELBASE / WB0);
+
+  m = analyzeFrame(frame);
+  frame.position.set(-m.rearC.x, m.R - m.rearC.y, -m.rearC.z);
+  frame.updateMatrixWorld(true);
+
+  const crankNodes = nodesMatching(frame, /crank|pedal|chainring/i);
+  const barNodes = nodesMatching(frame, /bar|handle|gidon/i);
+  return {
+    frame,
+    rearNodes: m.rearNodes, frontNodes: m.frontNodes,
+    barNodes, crankNodes,
+    R: m.R, WB: CFG.WHEELBASE,
+    bb: boxCenter(crankNodes, new THREE.Vector3(0, m.R, 0.32 * CFG.WHEELBASE)),
+    barCenter: boxCenter(barNodes, new THREE.Vector3(0, m.R + 0.55, CFG.WHEELBASE - 0.05)),
+  };
+}
+
+// Modeli bulunamazsa kullanılacak prosedürel bisiklet (aynı yapıyı döndürür)
+function buildFallbackBike() {
+  const R = 0.25, WB = CFG.WHEELBASE;
+  const frame = new THREE.Group();
+  const black = new THREE.MeshStandardMaterial({ color: 0x151515, roughness: 0.9 });
+  const chrome = new THREE.MeshStandardMaterial({ color: 0xc9ced6, metalness: 0.8, roughness: 0.25 });
+  const red = new THREE.MeshStandardMaterial({ color: 0xd8261c, roughness: 0.5 });
+  const box = (w, h, d, mat, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z); m.castShadow = true; return m;
+  };
+  const wheel = z => {
+    const g = new THREE.Group();
+    g.position.set(0, R, z);
+    const t = new THREE.Mesh(new THREE.TorusGeometry(R - 0.03, 0.03, 10, 32).rotateY(Math.PI / 2), black);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.12, 12).rotateZ(Math.PI / 2), chrome);
+    t.castShadow = true;
+    g.add(t, hub);
+    return g;
+  };
+  frame.add(
+    box(0.05, 0.05, 0.55, red, 0, R + 0.42, 0.36),
+    box(0.05, 0.05, 0.5, red, 0, R + 0.05, 0.32),
+    box(0.04, 0.04, 0.36, red, 0, R, 0.18),
+    box(0.04, 0.46, 0.04, red, 0, R + 0.22, WB - 0.02),
+    box(0.04, 0.42, 0.04, red, 0, R + 0.2, 0.3),
+    box(0.2, 0.05, 0.12, black, 0, 0.82, 0.12)
+  );
+  const bars = new THREE.Group();
+  bars.add(box(0.62, 0.03, 0.03, chrome, 0, 0.78, WB - 0.06));
+  [-0.31, 0.31].forEach(x => bars.add(box(0.1, 0.04, 0.04, black, x, 0.78, WB - 0.06)));
+  const crank = new THREE.Group();
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.02, 20).rotateZ(Math.PI / 2), chrome);
+  disc.position.set(0, R, 0.32);
+  crank.add(disc, box(0.12, 0.02, 0.05, black, 0.1, R, 0.32), box(0.12, 0.02, 0.05, black, -0.1, R, 0.32));
+  return {
+    frame,
+    rearNodes: [wheel(0)], frontNodes: [wheel(WB)],
+    barNodes: [bars], crankNodes: [crank],
+    R, WB,
+    bb: new THREE.Vector3(0, R, 0.32),
+    barCenter: new THREE.Vector3(0, 0.78, WB - 0.06),
+  };
+}
+
+// Bisiklet parçalarını pivotlara bağla: tekerlek dönüşü, direksiyon, gidon spin, pedal
+function assembleBike(p) {
+  bikeRoot.add(p.frame);
+  rig.R = p.R; rig.WB = p.WB;
+
+  rig.rearSpin = new THREE.Group();
+  rig.rearSpin.position.set(0, p.R, 0);
+  bikeRoot.add(rig.rearSpin);
+  p.rearNodes.forEach(o => rig.rearSpin.attach(o));
+
+  rig.frontSteer = new THREE.Group();
+  rig.frontSteer.position.set(0, p.R, p.WB);
+  bikeRoot.add(rig.frontSteer);
+  rig.frontSpin = new THREE.Group();
+  rig.frontSteer.add(rig.frontSpin);
+  p.frontNodes.forEach(o => rig.frontSpin.attach(o));
+
+  rig.barsPivot = new THREE.Group();
+  rig.barsPivot.position.copy(p.barCenter).sub(rig.frontSteer.position);
+  rig.frontSteer.add(rig.barsPivot);
+  p.barNodes.forEach(o => rig.barsPivot.attach(o));
+
+  rig.crankPivot = new THREE.Group();
+  rig.crankPivot.position.copy(p.bb);
+  bikeRoot.add(rig.crankPivot);
+  p.crankNodes.forEach(o => rig.crankPivot.attach(o));
+}
+
+/* =====================================================================
+   SÜRÜCÜ
+   ===================================================================== */
+// Sürücüyü bisiklet üzerinde ayak noktası CFG.RIDER_FEET olacak şekilde yerleştir
+function placeRider(root) {
+  root.position.set(0, 0, 0);
+  root.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(root);
+  const c = box.getCenter(new THREE.Vector3());
+  root.position.set(CFG.RIDER_FEET.x - c.x, CFG.RIDER_FEET.y - box.min.y, CFG.RIDER_FEET.z - c.z);
+}
+
+function buildRiderFromGLB(gltf) {
+  const root = new THREE.Group();
+  const sc = gltf.scene;
+  sc.rotation.y = CFG.RIDER_ROT_Y;
+  root.add(sc);
+  bikeRoot.add(root);
+  sc.updateMatrixWorld(true);
+  const size = new THREE.Box3().setFromObject(sc).getSize(new THREE.Vector3());
+  root.scale.setScalar(CFG.RIDER_HEIGHT / Math.max(size.y, 1e-3));
+  placeRider(root);
+
+  const bones = {
+    thighL: [], thighR: [], calfL: [], calfR: [],
+    armL: [], armR: [], forearmL: [], forearmR: [], hips: [],
+  };
+  let found = 0;
+  sc.traverse(o => {
+    if (!o.isBone) return;
+    found++;
+    o.userData.rest = o.quaternion.clone();
+    const n = o.name, side = sideOf(n);
+    if (/thigh|upleg|up_leg|upper.?leg/i.test(n)) { if (side) bones['thigh' + side].push(o); }
+    else if (/calf|shin|lower.?leg|downleg|(?<!up)leg/i.test(n)) { if (side) bones['calf' + side].push(o); }
+    else if (/fore.?arm|lower.?arm/i.test(n)) { if (side) bones['forearm' + side].push(o); }
+    else if (/arm/i.test(n) && !/hand|finger|thumb|shoulder|clavicle/i.test(n)) { if (side) bones['arm' + side].push(o); }
+    else if (/hips|pelvis/i.test(n)) bones.hips.push(o);
+  });
+  if (!found) console.warn('[BMX] Sürücü modelinde kemik (skeleton) yok; sürücü sabit pozda kalacak.');
+  return { root, bones: found ? bones : null };
+}
+
+function buildFallbackRider() {
+  const root = new THREE.Group();
+  const cloth = new THREE.MeshStandardMaterial({ color: 0x2d5bd6, roughness: 0.7 });
+  const skin = new THREE.MeshStandardMaterial({ color: 0xf0c8a0, roughness: 0.6 });
+  const shoe = new THREE.MeshStandardMaterial({ color: 0x222222 });
+  const add = (geo, mat, x, y, z, rx = 0) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z); m.rotation.x = rx; m.castShadow = true;
+    root.add(m); return m;
+  };
+  add(new THREE.BoxGeometry(0.14, 0.75, 0.14), cloth, -0.1, 0.4, 0.1, -0.9);
+  add(new THREE.BoxGeometry(0.14, 0.75, 0.14), cloth, 0.1, 0.4, 0.1, -0.9);
+  add(new THREE.BoxGeometry(0.12, 0.05, 0.22), shoe, -0.1, 0.02, 0.2);
+  add(new THREE.BoxGeometry(0.12, 0.05, 0.22), shoe, 0.1, 0.02, 0.2);
+  add(new THREE.BoxGeometry(0.34, 0.5, 0.22), cloth, 0, 1.1, -0.05, 0.5);
+  add(new THREE.SphereGeometry(0.13, 16, 12), skin, 0, 1.5, 0.05);
+  add(new THREE.BoxGeometry(0.09, 0.5, 0.09), cloth, -0.2, 1.15, 0.2, -1.0);
+  add(new THREE.BoxGeometry(0.09, 0.5, 0.09), cloth, 0.2, 1.15, 0.2, -1.0);
+  bikeRoot.add(root);
+  placeRider(root);
+  return { root, bones: null };
+}
+
+/* =====================================================================
+   YÜKLEME
+   ===================================================================== */
+function setProgress(p, text) {
+  $('bar').style.width = (clamp(p, 0, 1) * 100).toFixed(0) + '%';
+  if (text) $('loadText').textContent = text;
+}
+
+const loader = new GLTFLoader();
+function loadGLB(url, label, from, weight) {
+  return new Promise(resolve => {
+    loader.load(
+      url,
+      gltf => resolve(gltf),
+      xhr => {
+        if (xhr.total) setProgress(from + weight * (xhr.loaded / xhr.total),
+          `${label} yükleniyor... ${Math.round(xhr.loaded / xhr.total * 100)}%`);
+      },
+      err => {
+        console.error(
+          `[BMX] "${label}" modeli yüklenemedi!\n  Yol: ${url}\n  Sayfa: ${location.href}\n  Hata:`, err
+        );
+        console.error('[BMX] İpucu: Dosya adı birebir aynı olmalı (büyük/küçük harf dahil) ve index.html ile aynı klasörde olmalı. Yerelde test ediyorsan bir HTTP sunucusu kullan (ör. "python -m http.server"); file:// üzerinden GLB yüklenmez.');
+        resolve(null);
+      }
+    );
+  });
+}
+
+async function init() {
+  setProgress(0.02, 'Modeller indiriliyor...');
+  const bikeG = await loadGLB(CFG.BIKE_URL, 'Bisiklet', 0, 0.5);
+  const riderG = await loadGLB(CFG.RIDER_URL, 'Sürücü', 0.5, 0.45);
+  setProgress(0.97, 'Sahne hazırlanıyor...');
+
+  let bp = null;
+  try { bp = bikeG ? fitBikeFromGLB(bikeG) : null; }
+  catch (err) { console.error('[BMX] Bisiklet modeli işlenirken hata oluştu:', err); }
+  if (!bp) { console.warn('[BMX] Yedek (prosedürel) bisiklet kullanılıyor.'); bp = buildFallbackBike(); }
+  assembleBike(bp);
+
+  let rp = null;
+  try { rp = riderG ? buildRiderFromGLB(riderG) : null; }
+  catch (err) { console.error('[BMX] Sürücü modeli işlenirken hata oluştu:', err); }
+  if (!rp) { console.warn('[BMX] Yedek sürücü kullanılıyor.'); rp = buildFallbackRider(); }
+  rig.riderRoot = rp.root;
+  rig.riderBaseY = rp.root.position.y;
+  rig.bones = rp.bones;
+
+  bikeRoot.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  ground.receiveShadow = true;
+
+  rig.ready = true;
+  setCam(0);
+  setProgress(1, 'Hazır!');
+  setTimeout(() => { $('loader').style.display = 'none'; }, 250);
+}
+
+/* =====================================================================
+   DOKUNMATİK BUTONLAR + DÜZEN
+   ===================================================================== */
+const ACTIONS = ['left', 'right', 'pedal', 'brake', 'hop', 'manual', 'barspin', 'spin180', 'spin360', 'cam'];
+const LABELS = {
+  left: '◀', right: '▶', pedal: 'PEDAL', brake: 'FREN', hop: 'ZIPLA',
+  manual: 'MANUAL', barspin: 'BARSPIN', spin180: '180°', spin360: '360°', cam: 'KAMERA',
+};
+const DEFAULT_LAYOUT = {
+  left:    { x: 2,  y: 70, s: 76 },
+  right:   { x: 16, y: 70, s: 76 },
+  brake:   { x: 2,  y: 84, s: 72 },
+  pedal:   { x: 80, y: 60, s: 84 },
+  hop:     { x: 68, y: 80, s: 76 },
+  manual:  { x: 56, y: 70, s: 72 },
+  barspin: { x: 70, y: 50, s: 64 },
+  spin180: { x: 84, y: 86, s: 64 },
+  spin360: { x: 56, y: 88, s: 64 },
+  cam:     { x: 62, y: 3,  s: 56 },
+};
+
+function loadLayout() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+    if (saved) return Object.assign(structuredClone(DEFAULT_LAYOUT), saved);
+  } catch (e) { console.warn('[BMX] Kayıtlı buton düzeni okunamadı:', e); }
+  return structuredClone(DEFAULT_LAYOUT);
+}
+function saveLayout() {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(layout)); }
+  catch (e) { console.warn('[BMX] Düzen kaydedilemedi (localStorage kapalı olabilir):', e); }
+}
+
+let layout = loadLayout();
+const btn = {};
+let drag = null, selected = null, snapshot = null;
+
+function placeBtn(a) {
+  const b = btn[a], p = layout[a];
+  b.style.width = b.style.height = p.s + 'px';
+  b.style.left = clamp(p.x / 100 * innerWidth, 0, innerWidth - p.s) + 'px';
+  b.style.top = clamp(p.y / 100 * innerHeight, 0, innerHeight - p.s) + 'px';
+  b.style.fontSize = Math.max(10, Math.round(p.s * 0.18)) + 'px';
+}
+
+ACTIONS.forEach(a => {
+  const b = document.createElement('div');
+  b.className = 'ctl';
+  b.dataset.action = a;
+  b.innerHTML = a === 'cam' ? 'KAMERA<br>3.ŞAHIS' : LABELS[a];
+  b.addEventListener('pointerdown', onDown);
+  b.addEventListener('pointermove', onMove);
+  b.addEventListener('pointerup', onUp);
+  b.addEventListener('pointercancel', onUp);
+  document.body.appendChild(b);
+  btn[a] = b;
+  placeBtn(a);
+});
+
+function onDown(e) {
+  const a = e.currentTarget.dataset.action;
+  e.preventDefault();
+  e.currentTarget.setPointerCapture(e.pointerId);
+  if (editMode) {
+    selectBtn(a);
+    const r = btn[a].getBoundingClientRect();
+    drag = { a, id: e.pointerId, dx: e.clientX - r.left, dy: e.clientY - r.top };
+  } else {
+    setInput(a, true);
+  }
+}
+function onMove(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const p = layout[drag.a], s = p.s;
+  const x = clamp(e.clientX - drag.dx, 0, innerWidth - s);
+  const y = clamp(e.clientY - drag.dy, 0, innerHeight - s);
+  p.x = x / innerWidth * 100;
+  p.y = y / innerHeight * 100;
+  placeBtn(drag.a);
+}
+function onUp(e) {
+  const a = e.currentTarget.dataset.action;
+  if (drag && e.pointerId === drag.id) drag = null;
+  if (!editMode) setInput(a, false);
+}
+
+function selectBtn(a) {
+  selected = a;
+  ACTIONS.forEach(k => btn[k].classList.toggle('sel', k === a));
+  $('selName').textContent = LABELS[a].replace('<br>', ' ');
+  $('size').value = layout[a].s;
+  $('sizeVal').textContent = layout[a].s;
+}
+
+function setEdit(v) {
+  editMode = v;
+  $('editBox').style.display = v ? 'block' : 'none';
+  $('btnEdit').textContent = v ? 'Düzenleme Açık' : 'Buton Yerlerini Düzenle';
+  ACTIONS.forEach(a => btn[a].classList.toggle('edit', v));
+  if (!v) {
+    selected = null;
+    ACTIONS.forEach(a => btn[a].classList.remove('sel'));
+  }
+}
+
+$('gear').onclick = () => $('panel').classList.toggle('open');
+$('btnClose').onclick = () => { if (editMode) setEdit(false); $('panel').classList.remove('open'); };
+$('btnEdit').onclick = () => {
+  snapshot = JSON.stringify(layout);
+  setEdit(true);
+  $('panel').classList.add('open');
+};
+$('btnSave').onclick = () => {
+  saveLayout();
+  setEdit(false);
+  $('panel').classList.remove('open');
+};
+$('btnCancel').onclick = () => {
+  layout = JSON.parse(snapshot);
+  ACTIONS.forEach(placeBtn);
+  setEdit(false);
+};
+$('btnReset').onclick = () => {
+  layout = structuredClone(DEFAULT_LAYOUT);
+  ACTIONS.forEach(placeBtn);
+  try { localStorage.removeItem(LS_KEY); } catch (e) { /* yoksay */ }
+  if (selected) selectBtn(selected);
+};
+$('size').oninput = e => {
+  if (!selected) return;
+  const p = layout[selected];
+  p.s = +e.target.value;
+  p.x = clamp(p.x, 0, Math.max(0, 100 - p.s / innerWidth * 100));
+  p.y = clamp(p.y, 0, Math.max(0, 100 - p.s / innerHeight * 100));
+  placeBtn(selected);
+  $('sizeVal').textContent = p.s;
+};
+
+addEventListener('resize', () => {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  ACTIONS.forEach(placeBtn);
+});
+
+/* =====================================================================
+   DÖNGÜ
+   ===================================================================== */
+const clock = new THREE.Clock();
+function frame() {
+  requestAnimationFrame(frame);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  update(dt);
+  updateCamera(dt);
+  renderer.render(scene, camera);
+}
+
+init();
+frame();
 </script>
 </body>
 </html>

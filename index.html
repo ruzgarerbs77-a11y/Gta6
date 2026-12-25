@@ -1,532 +1,388 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-<title>Treman</title>
-<style>
-  html, body {
-    margin: 0; height: 100%; overflow: hidden;
-    background: #87ceeb; font-family: system-ui, sans-serif;
-    touch-action: none; user-select: none; -webkit-user-select: none;
-    -webkit-touch-callout: none; overscroll-behavior: none;
-  }
-  canvas { display: block; }
-
-  #loading {
-    position: fixed; inset: 0; z-index: 10;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    background: #1b1f2a; color: #fff; font-size: 18px; text-align: center; padding: 20px;
-  }
-  #bar { width: 60%; max-width: 320px; height: 8px; background: #333; border-radius: 4px; overflow: hidden; margin-top: 14px; }
-  #barFill { height: 100%; width: 0; background: #4ade80; transition: width .1s; }
-
-  #joy { position: fixed; left: 0; bottom: 0; width: 50%; height: 60%; z-index: 5; }
-  #joyBase, #joyKnob {
-    position: fixed; pointer-events: none; display: none; border-radius: 50%; transform: translate(-50%, -50%);
-  }
-  #joyBase { width: 130px; height: 130px; background: rgba(255,255,255,.12); border: 2px solid rgba(255,255,255,.4); }
-  #joyKnob { width: 56px; height: 56px; background: rgba(255,255,255,.45); }
-
-  .btn {
-    position: fixed; z-index: 5; border-radius: 50%;
-    background: rgba(255,255,255,.18); border: 2px solid rgba(255,255,255,.55);
-    color: #fff; font-weight: 700; font-size: 14px; letter-spacing: .5px;
-    display: flex; align-items: center; justify-content: center;
-    -webkit-tap-highlight-color: transparent; cursor: pointer;
-  }
-  .btn.active { background: rgba(255,255,255,.42); }
-  #jumpBtn   { right: 22px;  bottom: calc(34px + env(safe-area-inset-bottom)); width: 90px; height: 90px; }
-  #crouchBtn { right: 126px; bottom: calc(50px + env(safe-area-inset-bottom)); width: 72px; height: 72px; }
-</style>
-
-<script type="importmap">
-{
-  "imports": {
-    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-  }
-}
-</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Treman 3D</title>
+  <style>
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    body { margin: 0; overflow: hidden; background: #1a1f28; font-family: system-ui, sans-serif; touch-action: none; }
+    #loading {
+      position: fixed; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px;
+      background: #141820; color: #fff; z-index: 20; transition: opacity 0.4s;
+    }
+    #loading.hide { opacity: 0; pointer-events: none; }
+    #hud {
+      position: fixed; top: 14px; left: 14px; z-index: 5;
+      color: rgba(255,255,255,0.88); font-size: 13px; line-height: 1.5;
+      background: rgba(0,0,0,0.4); backdrop-filter: blur(6px);
+      padding: 10px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.12);
+    }
+    #hud b { color: #fff; }
+    #mobile-controls {
+      position: fixed; inset: auto 16px 18px 16px; z-index: 10;
+      display: none; justify-content: space-between; align-items: flex-end; pointer-events: none;
+    }
+    @media (pointer: coarse) { #mobile-controls { display: flex; } }
+    .dpad, .actions { display: flex; gap: 10px; pointer-events: auto; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 6px; }
+    .btn {
+      background: rgba(20, 24, 32, 0.65); color: #fff;
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 12px;
+      font-size: 14px; font-weight: 600; display: flex; align-items: center; justify-content: center;
+      backdrop-filter: blur(4px);
+    }
+    .btn:active, .btn.active { background: rgba(255,255,255,0.3); }
+    .actions .btn { width: 68px; height: 52px; }
+    .up { grid-column: 2; grid-row: 1; }
+    .left { grid-column: 1; grid-row: 2; }
+    .down { grid-column: 2; grid-row: 2; }
+    .right { grid-column: 3; grid-row: 2; }
+  </style>
 </head>
 <body>
+  <div id="loading">
+    <div id="load-text">treman.glb yükleniyor...</div>
+    <small id="load-err" style="color:#ff8a8a; max-width:320px; text-align:center;"></small>
+  </div>
 
-<div id="loading">
-  <div>Treman yükleniyor… <span id="pct">0</span>%</div>
-  <div id="bar"><div id="barFill"></div></div>
-</div>
+  <div id="hud">
+    <div><b>WASD / Oklar:</b> Yürü</div>
+    <div><b>C / Ctrl / Shift:</b> Eğil</div>
+    <div><b>Space:</b> Zıpla</div>
+    <div><b>Sürükle:</b> Kamera döndür</div>
+  </div>
 
-<div id="joy">
-  <div id="joyBase"></div>
-  <div id="joyKnob"></div>
-</div>
-<div class="btn" id="crouchBtn">EĞİL</div>
-<div class="btn" id="jumpBtn">ZIPLA</div>
+  <div id="mobile-controls">
+    <div class="dpad">
+      <div class="btn up" data-key="KeyW">▲</div>
+      <div class="btn left" data-key="KeyA">◀</div>
+      <div class="btn down" data-key="KeyS">▼</div>
+      <div class="btn right" data-key="KeyD">▶</div>
+    </div>
+    <div class="actions">
+      <div class="btn" data-key="KeyC">Eğil</div>
+      <div class="btn" data-key="Space">Zıpla</div>
+    </div>
+  </div>
 
-<script type="module">
-import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-
-/* ================= AYARLAR ================= */
-const MODEL_URL        = 'treman.glb';
-const MODEL_HEIGHT     = 1.8;   // metre
-const MODEL_YAW_OFFSET = 0;     // model geriye bakıyorsa Math.PI yap
-const WALK_SPEED   = 2.6;
-const CROUCH_SPEED = 1.2;
-const JUMP_VEL     = 6.5;
-const GRAVITY      = -18;
-const JOY_R        = 60;
-const USE_CLIPS    = false;     // true: modelin kendi animasyonlarını dene
-const LEG_SIGN     = 1;         // bacaklar ters sallanıyorsa -1
-const ARM_SIGN     = 1;         // kollar ters sallanıyorsa -1
-
-/* ================= RENDERER ================= */
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
-renderer.outputColorSpace = THREE.SRGBColorSpace;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.0;
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.body.appendChild(renderer.domElement);
-
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 40, 120);
-
-// Ortam ışığı: PBR malzemelerin siyah/donuk görünmesini engeller
-const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-
-const camera = new THREE.PerspectiveCamera(60, innerWidth / innerHeight, 0.1, 300);
-
-const sun = new THREE.DirectionalLight(0xffffff, 1.6);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024, 1024);
-Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 15, bottom: -15, far: 60 });
-sun.shadow.camera.updateProjectionMatrix();
-sun.shadow.bias = -0.0005;
-scene.add(sun, sun.target);
-
-/* ================= ZEMİN ================= */
-const gridTex = (() => {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = '#5a9a5e'; g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 4; g.strokeRect(0, 0, 256, 256);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(200, 200);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-})();
-const floor = new THREE.Mesh(
-  new THREE.PlaneGeometry(400, 400),
-  new THREE.MeshStandardMaterial({ map: gridTex, roughness: 1 })
-);
-floor.rotation.x = -Math.PI / 2;
-floor.receiveShadow = true;
-scene.add(floor);
-
-/* ================= KARAKTER ================= */
-const player = new THREE.Group();
-scene.add(player);
-
-let model = null, mixer = null, clipActions = {}, currentClip = null;
-let B = {};            // kemikler
-let R = {};            // dinlenme (rest) quaternion'ları
-let restHipPos = null;
-let state = 'idle';
-let phase = 0;
-const cur = { thighL: 0, thighR: 0, shinL: 0, shinR: 0, armL: 0, armR: 0, spine: 0, drop: 0 };
-
-const loadingEl = document.getElementById('loading');
-const pctEl = document.getElementById('pct');
-const barFill = document.getElementById('barFill');
-
-const draco = new DRACOLoader().setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
-const loader = new GLTFLoader()
-  .setDRACOLoader(draco)
-  .setMeshoptDecoder(MeshoptDecoder);
-
-/* Kemik adını taraf ve parça olarak sınıflandır (Mixamo ve benzeri isimler) */
-const sideOf = n => {
-  const s = n.toLowerCase();
-  if (/left/.test(s) || /(^|[_.:\s])l([_.:\s]|$)/.test(s)) return 'L';
-  if (/right/.test(s) || /(^|[_.:\s])r([_.:\s]|$)/.test(s)) return 'R';
-  return null;
-};
-const kindOf = n => {
-  const s = n.toLowerCase();
-  if (/shoulder|clavicle|hand|finger|fore|toe|foot/.test(s)) return null;
-  if (/up.?leg|thigh/.test(s)) return 'thigh';
-  if (/leg|shin|calf/.test(s)) return 'shin';
-  if (/arm/.test(s)) return 'arm';
-  return null;
-};
-function findBone(side, kind) {
-  let found = null;
-  model.traverse(o => {
-    if (!found && o.isBone && sideOf(o.name) === side && kindOf(o.name) === kind) found = o;
-  });
-  return found;
-}
-function findFirst(re) {
-  let found = null;
-  model.traverse(o => { if (!found && o.isBone && re.test(o.name)) found = o; });
-  return found;
-}
-
-/* Kolu, parent'ın uzayında aşağı sarkacak şekilde düzelt (T-pose'dan kurtarır) */
-function hangRest(bone) {
-  const qr = bone.quaternion.clone();
-  const child = bone.children.find(c => c.isBone);
-  if (!child || !bone.parent) return qr;
-  const c = child.position.clone().normalize();
-  const dirParent = c.applyQuaternion(qr);
-  const parentQ = new THREE.Quaternion();
-  bone.parent.getWorldQuaternion(parentQ);
-  const down = new THREE.Vector3(0, -1, 0).applyQuaternion(parentQ.clone().invert());
-  const fix = new THREE.Quaternion().setFromUnitVectors(dirParent.normalize(), down.normalize());
-  return fix.multiply(qr);
-}
-
-/* Açıyı kemiğin parent uzayındaki X ekseni etrafında uygula */
-const AX = new THREE.Vector3(1, 0, 0);
-const _q = new THREE.Quaternion();
-function setRotX(bone, angle, rest) {
-  if (!bone || !rest) return;
-  _q.setFromAxisAngle(AX, angle);
-  bone.quaternion.copy(_q).multiply(rest);
-}
-
-loader.load(
-  MODEL_URL,
-  (gltf) => {
-    model = gltf.scene;
-
-    // ----- RENK / MALZEME DÜZELTMELERİ -----
-    const matLog = [];
-    model.traverse(o => {
-      if (!o.isMesh) return;
-      o.castShadow = true;
-      o.receiveShadow = true;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      for (const m of mats) {
-        if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
-        if (m.emissiveMap) m.emissiveMap.colorSpace = THREE.SRGBColorSpace;
-        // Doku yoksa ve renk siyahsa görünmez olmasın
-        if (!m.map && m.color && m.color.getHex() === 0x000000) m.color.set(0xb8b8b8);
-        m.needsUpdate = true;
-        matLog.push({ mesh: o.name, mat: m.name, hasMap: !!m.map, color: m.color ? '#' + m.color.getHexString() : '-' });
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.169.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.169.0/examples/jsm/"
       }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+    // Sahne ve sis (sonsuzluk hissi için)
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xcfd8e3);
+    scene.fog = new THREE.Fog(0xcfd8e3, 25, 110);
+
+    const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 200);
+
+    // Gerçekçi renk & doku işleme
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    // Gerçekçi çevre aydınlatması (harici HDR gerektirmeden)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x707580, 0.9);
+    scene.add(hemiLight);
+
+    const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+    sun.position.set(12, 22, 10);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 1;
+    sun.shadow.camera.far = 80;
+    const d = 18;
+    sun.shadow.camera.left = -d;
+    sun.shadow.camera.right = d;
+    sun.shadow.camera.top = d;
+    sun.shadow.camera.bottom = -d;
+    sun.shadow.bias = -0.0005;
+    scene.add(sun);
+
+    // Sonsuz zemin + grid
+    const groundSize = 400;
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(groundSize, groundSize),
+      new THREE.MeshStandardMaterial({ color: 0xbac2cc, roughness: 0.95, metalness: 0.0 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const grid = new THREE.GridHelper(200, 100, 0x7c8694, 0x9aa4b2);
+    grid.position.y = 0.005;
+    scene.add(grid);
+
+    // Oyuncu kapsayıcısı (hareket + zıplama) ve model görseli (animasyon)
+    const player = new THREE.Group();
+    scene.add(player);
+
+    const modelPivot = new THREE.Group();
+    player.add(modelPivot);
+
+    let model = null;
+    let baseScale = 1;
+    let baseY = 0;
+
+    // Hazır GLB animasyonları varsa kullanmak için
+    let mixer = null;
+    const actions = {};
+    let activeAction = null;
+
+    function playAction(name, fade = 0.2) {
+      const next = actions[name];
+      if (!next || next === activeAction) return;
+      next.reset().fadeIn(fade).play();
+      if (activeAction) activeAction.fadeOut(fade);
+      activeAction = next;
+    }
+
+    // treman.glb yükleme (GitHub Pages için göreli yol)
+    const loader = new GLTFLoader();
+    loader.load(
+      "./treman.glb",
+      (gltf) => {
+        model = gltf.scene;
+
+        // Dokular ve gölgeler aktif kalsın
+        model.traverse((obj) => {
+          if (obj.isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            if (obj.material) {
+              const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+              mats.forEach((m) => {
+                if (m.map) m.map.colorSpace = THREE.SRGBColorSpace;
+                m.needsUpdate = true;
+              });
+            }
+          }
+        });
+
+        // Modeli otomatik ~1.8m boyuna ölçekle ve yere oturt
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        if (size.y > 0) {
+          baseScale = 1.8 / size.y;
+          model.scale.setScalar(baseScale);
+        }
+        model.position.set(
+          -center.x * baseScale,
+          -box.min.y * baseScale,
+          -center.z * baseScale
+        );
+        baseY = model.position.y;
+
+        modelPivot.add(model);
+
+        // GLB içinde gömülü animasyonlar varsa isimlerine göre eşle
+        if (gltf.animations && gltf.animations.length > 0) {
+          mixer = new THREE.AnimationMixer(model);
+          for (const clip of gltf.animations) {
+            const n = clip.name.toLowerCase();
+            if (n.includes("idle") || n.includes("stand")) actions.idle = mixer.clipAction(clip);
+            else if (n.includes("walk") || n.includes("run") || n.includes("move")) actions.walk = mixer.clipAction(clip);
+            else if (n.includes("crouch") || n.includes("sneak") || n.includes("duck")) actions.crouch = mixer.clipAction(clip);
+            else if (n.includes("jump") || n.includes("hop")) actions.jump = mixer.clipAction(clip);
+          }
+          if (!actions.idle) actions.idle = mixer.clipAction(gltf.animations[0]);
+          playAction("idle", 0);
+        }
+
+        document.getElementById("loading").classList.add("hide");
+      },
+      (xhr) => {
+        if (xhr.total) {
+          const pct = Math.round((xhr.loaded / xhr.total) * 100);
+          document.getElementById("load-text").textContent = `treman.glb yükleniyor... %${pct}`;
+        }
+      },
+      (err) => {
+        console.error(err);
+        document.getElementById("load-text").textContent = "treman.glb yüklenemedi";
+        document.getElementById("load-err").textContent =
+          "treman.glb dosyasının index.html ile aynı klasörde ve küçük harfle adlandırıldığından emin ol.";
+      }
+    );
+
+    // Klavye ve dokunmatik girişleri
+    const keys = {};
+    addEventListener("keydown", (e) => {
+      if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault();
+      keys[e.code] = true;
     });
-    console.log('Materyaller:', matLog);
+    addEventListener("keyup", (e) => (keys[e.code] = false));
 
-    // ----- BOYUT VE ZEMİN -----
-    model.rotation.y = MODEL_YAW_OFFSET;
-    const b0 = new THREE.Box3().setFromObject(model);
-    model.scale.setScalar(MODEL_HEIGHT / (b0.max.y - b0.min.y));
-    model.updateMatrixWorld(true);
-    const b1 = new THREE.Box3().setFromObject(model);
-    model.position.y -= b1.min.y;
-    player.add(model);
-    model.updateMatrixWorld(true);
+    document.querySelectorAll("[data-key]").forEach((btn) => {
+      const code = btn.dataset.key;
+      const down = (e) => { e.preventDefault(); keys[code] = true; btn.classList.add("active"); };
+      const up = (e) => { e.preventDefault(); keys[code] = false; btn.classList.remove("active"); };
+      btn.addEventListener("pointerdown", down);
+      btn.addEventListener("pointerup", up);
+      btn.addEventListener("pointercancel", up);
+      btn.addEventListener("pointerleave", up);
+    });
 
-    // ----- KEMİKLER -----
-    B = {
-      hips:  findFirst(/^(.*:)?(hips|pelvis)$/i) || findFirst(/hips|pelvis/i),
-      spine: findFirst(/^(.*:)?spine$/i) || findFirst(/spine/i),
-      thighL: findBone('L', 'thigh'), shinL: findBone('L', 'shin'), armL: findBone('L', 'arm'),
-      thighR: findBone('R', 'thigh'), shinR: findBone('R', 'shin'), armR: findBone('R', 'arm'),
-    };
-    console.log('Bulunan kemikler:', Object.fromEntries(Object.entries(B).map(([k, v]) => [k, v ? v.name : null])));
-    console.log('Tüm kemikler:', (() => { const a = []; model.traverse(o => { if (o.isBone) a.push(o.name); }); return a; })());
+    // Kamera döndürme (sürükle)
+    let camYaw = 0;
+    let camPitch = 0.35;
+    let dragging = false;
+    let lastX = 0, lastY = 0;
 
-    R = {};
-    for (const k of ['hips', 'spine', 'thighL', 'shinL', 'thighR', 'shinR']) {
-      if (B[k]) R[k] = B[k].quaternion.clone();
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      camYaw -= (e.clientX - lastX) * 0.006;
+      camPitch = THREE.MathUtils.clamp(camPitch + (e.clientY - lastY) * 0.005, 0.1, 1.1);
+      lastX = e.clientX;
+      lastY = e.clientY;
+    });
+    addEventListener("pointerup", () => (dragging = false));
+
+    // Fizik & animasyon değişkenleri
+    let vy = 0;
+    const gravity = -22;
+    const jumpPower = 8.5;
+    let onGround = true;
+    let walkPhase = 0;
+    let currentCrouch = 0;
+    const clock = new THREE.Clock();
+    const moveDir = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      const forward = (keys["KeyW"] || keys["ArrowUp"] ? 1 : 0) - (keys["KeyS"] || keys["ArrowDown"] ? 1 : 0);
+      const side = (keys["KeyD"] || keys["ArrowRight"] ? 1 : 0) - (keys["KeyA"] || keys["ArrowLeft"] ? 1 : 0);
+      const crouching = !!(keys["KeyC"] || keys["ControlLeft"] || keys["ShiftLeft"]);
+      const jumping = !!keys["Space"];
+
+      // Kameraya göre hareket yönü
+      moveDir.set(0, 0, 0);
+      if (forward || side) {
+        moveDir.set(side, 0, -forward).normalize();
+        moveDir.applyAxisAngle(new THREE.Vector3(0, 1, 0), camYaw);
+      }
+      const isMoving = moveDir.lengthSq() > 0.001;
+      const speed = crouching ? 2.4 : 5.2;
+
+      if (isMoving) {
+        player.position.addScaledVector(moveDir, speed * dt);
+        const targetYaw = Math.atan2(moveDir.x, moveDir.z);
+        let diff = targetYaw - modelPivot.rotation.y;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        modelPivot.rotation.y += diff * Math.min(1, dt * 10);
+      }
+
+      // Zıplama & yerçekimi
+      if (jumping && onGround) {
+        vy = jumpPower;
+        onGround = false;
+      }
+      vy += gravity * dt;
+      player.position.y += vy * dt;
+      if (player.position.y <= 0) {
+        player.position.y = 0;
+        vy = 0;
+        onGround = true;
+      }
+
+      // Zemin ve güneşi sonsuzluk için oyuncuyla kaydır
+      const cell = 2;
+      ground.position.x = Math.floor(player.position.x / cell) * cell;
+      ground.position.z = Math.floor(player.position.z / cell) * cell;
+      grid.position.x = ground.position.x;
+      grid.position.z = ground.position.z;
+
+      sun.position.set(player.position.x + 12, 22, player.position.z + 10);
+      sun.target.position.copy(player.position);
+      sun.target.updateMatrixWorld();
+
+      // Animasyonlar
+      if (mixer) {
+        if (!onGround && actions.jump) playAction("jump", 0.1);
+        else if (crouching && actions.crouch) playAction("crouch", 0.15);
+        else if (isMoving && actions.walk) playAction("walk", 0.15);
+        else playAction("idle", 0.2);
+        mixer.update(dt);
+      }
+
+      // Prosedürel yürüme / eğilme / zıplama hareketleri (model statikse bile çalışır)
+      if (model) {
+        currentCrouch = THREE.MathUtils.lerp(currentCrouch, crouching ? 1 : 0, dt * 10);
+
+        if (isMoving && onGround) {
+          walkPhase += dt * (crouching ? 7 : 11);
+        } else {
+          walkPhase = THREE.MathUtils.lerp(walkPhase, 0, dt * 6);
+        }
+
+        const bob = isMoving && onGround ? Math.abs(Math.sin(walkPhase)) * 0.08 : 0;
+        const sway = isMoving && onGround ? Math.sin(walkPhase) * 0.05 : 0;
+        const stretchY = !onGround ? THREE.MathUtils.clamp(1 + vy * 0.015, 0.92, 1.12) : 1;
+
+        model.scale.set(
+          baseScale * (1 + currentCrouch * 0.08),
+          baseScale * (1 - currentCrouch * 0.34) * stretchY,
+          baseScale * (1 + currentCrouch * 0.08)
+        );
+        model.position.y = baseY + bob;
+        modelPivot.rotation.z = sway;
+        modelPivot.rotation.x = THREE.MathUtils.lerp(
+          modelPivot.rotation.x,
+          (isMoving ? 0.08 : 0) + currentCrouch * 0.22,
+          dt * 10
+        );
+      }
+
+      // Üçüncü şahıs kamera takibi
+      const dist = 5.5;
+      const targetPos = new THREE.Vector3(
+        player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * dist,
+        player.position.y + 1.2 + Math.sin(camPitch) * dist,
+        player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * dist
+      );
+      camera.position.lerp(targetPos, Math.min(1, dt * 8));
+      camera.lookAt(player.position.x, player.position.y + 1.0 - currentCrouch * 0.3, player.position.z);
+
+      renderer.render(scene, camera);
     }
-    if (B.hips) restHipPos = B.hips.position.clone();
-    // Kollar: T-pose'dan aşağı sarkan dinlenme pozu
-    if (B.armL) R.armL = hangRest(B.armL);
-    if (B.armR) R.armR = hangRest(B.armR);
 
-    // ----- KLİPLER (isteğe bağlı) -----
-    const clips = gltf.animations || [];
-    if (USE_CLIPS && clips.length) {
-      mixer = new THREE.AnimationMixer(model);
-      const pick = re => clips.find(c => re.test(c.name));
-      const map = { idle: pick(/idle|stand/i), walk: pick(/walk/i), jump: pick(/jump/i), crouch: pick(/crouch|sneak/i) };
-      for (const k in map) if (map[k]) clipActions[k] = mixer.clipAction(map[k]);
-      if (clipActions.jump) { clipActions.jump.setLoop(THREE.LoopOnce, 1); clipActions.jump.clampWhenFinished = true; }
-    }
+    animate();
 
-    loadingEl.remove();
-  },
-  (xhr) => {
-    const p = xhr.total ? xhr.loaded / xhr.total : 0;
-    pctEl.textContent = Math.round(p * 100);
-    barFill.style.width = (p * 100) + '%';
-  },
-  (err) => {
-    console.error(err);
-    loadingEl.innerHTML = 'treman.glb yüklenemedi.<br>Dosyanın index.html ile aynı klasörde olduğundan emin ol.';
-  }
-);
-
-/* ================= PROSEDÜREL POZ ================= */
-const T = { thighL: 0, thighR: 0, shinL: 0, shinR: 0, armL: 0, armR: 0, spine: 0, drop: 0 };
-
-function computeTargets(st, moving, speedN, t) {
-  for (const k in T) T[k] = 0;
-
-  if (st === 'idle') {
-    T.spine = Math.sin(t * 2) * 0.02;
-    T.armL = 0.05; T.armR = 0.05;
-  }
-
-  if (st === 'crouch') {
-    T.thighL = T.thighR = -0.95;   // uyluk öne
-    T.shinL = T.shinR = 1.6;       // diz geriye bükülü
-    T.spine = -0.35;               // öne eğilme
-    T.drop = 0.42;                 // kalçayı indir
-    T.armL = T.armR = -0.15;
-  }
-
-  if (st === 'jump') {
-    T.thighL = T.thighR = -0.45;
-    T.shinL = T.shinR = 0.9;
-    T.spine = -0.08;
-    T.armL = T.armR = -0.9;        // kollar öne
-  }
-
-  if (st === 'walk' || (st === 'crouch' && moving)) {
-    const isWalk = st === 'walk';
-    const amp = (isWalk ? 0.5 : 0.28) * (0.6 + 0.4 * speedN);
-    const sL = Math.sin(phase);
-    const sR = -sL;
-    if (isWalk) {
-      T.thighL += amp * sL;
-      T.thighR += amp * sR;
-      // diz, bacak öne savrulurken bükülür
-      T.shinL += 0.05 + 0.95 * Math.max(0, -sL) * (0.5 + 0.5 * speedN);
-      T.shinR += 0.05 + 0.95 * Math.max(0, -sR) * (0.5 + 0.5 * speedN);
-      T.spine += -0.04 * speedN;   // hafif öne eğim
-    } else {
-      T.thighL += amp * sL;
-      T.thighR += amp * sR;
-      T.shinL += 0.35 * Math.max(0, -sL);
-      T.shinR += 0.35 * Math.max(0, -sR);
-    }
-    // kollar bacağın tersine sallanır
-    T.armL += -0.45 * sL * (isWalk ? 1 : 0.4);
-    T.armR += -0.45 * sR * (isWalk ? 1 : 0.4);
-    // yürürken hafif yukarı-aşağı
-    T.drop += (isWalk ? 0.03 : 0.02) * (1 - Math.cos(phase * 2)) * 0.5;
-  }
-}
-
-function applyPose(dt, t) {
-  const k = 1 - Math.exp(-12 * dt);
-  for (const key in cur) cur[key] += (T[key] - cur[key]) * k;
-
-  if (B.thighL) setRotX(B.thighL, cur.thighL * LEG_SIGN, R.thighL);
-  if (B.thighR) setRotX(B.thighR, cur.thighR * LEG_SIGN, R.thighR);
-  if (B.shinL)  setRotX(B.shinL,  cur.shinL * LEG_SIGN,  R.shinL);
-  if (B.shinR)  setRotX(B.shinR,  cur.shinR * LEG_SIGN,  R.shinR);
-  if (B.armL)   setRotX(B.armL,   cur.armL * ARM_SIGN,   R.armL);
-  if (B.armR)   setRotX(B.armR,   cur.armR * ARM_SIGN,   R.armR);
-  if (B.spine && R.spine) setRotX(B.spine, cur.spine, R.spine);
-
-  if (B.hips && restHipPos) {
-    B.hips.position.copy(restHipPos);
-    B.hips.position.y -= cur.drop;
-  }
-}
-
-/* ================= DURUM / KLİPLER ================= */
-function setState(name) {
-  if (name === state) return;
-  state = name;
-  if (!mixer) return;
-  const next = clipActions[name];
-  if (currentClip && currentClip !== next) currentClip.fadeOut(0.2);
-  if (next) { next.reset().fadeIn(0.2).play(); currentClip = next; }
-  else currentClip = null;
-}
-
-/* ================= GİRDİ: KLAVYE ================= */
-const keys = {};
-let jumpRequest = false;
-addEventListener('keydown', e => {
-  keys[e.code] = true;
-  if (e.code === 'Space') { e.preventDefault(); jumpRequest = true; }
-});
-addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('contextmenu', e => e.preventDefault());
-
-/* ================= GİRDİ: DOKUNMATİK BUTONLAR ================= */
-let crouchBtnHeld = false;
-const jumpBtn = document.getElementById('jumpBtn');
-const crouchBtn = document.getElementById('crouchBtn');
-jumpBtn.addEventListener('pointerdown', e => { e.preventDefault(); jumpRequest = true; });
-crouchBtn.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  crouchBtnHeld = true;
-  crouchBtn.classList.add('active');
-});
-const releaseCrouch = () => { crouchBtnHeld = false; crouchBtn.classList.remove('active'); };
-crouchBtn.addEventListener('pointerup', releaseCrouch);
-crouchBtn.addEventListener('pointercancel', releaseCrouch);
-crouchBtn.addEventListener('pointerleave', releaseCrouch);
-
-/* ================= GİRDİ: JOYSTICK ================= */
-const joy = document.getElementById('joy');
-const joyBase = document.getElementById('joyBase');
-const joyKnob = document.getElementById('joyKnob');
-let joyId = null, joyCx = 0, joyCy = 0, joyX = 0, joyY = 0;
-
-joy.addEventListener('pointerdown', e => {
-  e.preventDefault();
-  joyId = e.pointerId;
-  joy.setPointerCapture(e.pointerId);
-  joyCx = e.clientX; joyCy = e.clientY;
-  for (const el of [joyBase, joyKnob]) {
-    el.style.left = joyCx + 'px';
-    el.style.top = joyCy + 'px';
-    el.style.display = 'block';
-  }
-});
-joy.addEventListener('pointermove', e => {
-  if (e.pointerId !== joyId) return;
-  let dx = e.clientX - joyCx, dy = e.clientY - joyCy;
-  const len = Math.hypot(dx, dy);
-  if (len > JOY_R) { dx *= JOY_R / len; dy *= JOY_R / len; }
-  joyX = dx / JOY_R;
-  joyY = dy / JOY_R;
-  joyKnob.style.left = (joyCx + dx) + 'px';
-  joyKnob.style.top = (joyCy + dy) + 'px';
-});
-const joyEnd = e => {
-  if (e.pointerId !== joyId) return;
-  joyId = null; joyX = joyY = 0;
-  joyBase.style.display = joyKnob.style.display = 'none';
-};
-joy.addEventListener('pointerup', joyEnd);
-joy.addEventListener('pointercancel', joyEnd);
-
-/* ================= GİRDİ: KAMERA ================= */
-let camYaw = 0, camPitch = 0.35, lookId = null, lastX = 0, lastY = 0;
-const canvas = renderer.domElement;
-canvas.addEventListener('pointerdown', e => {
-  lookId = e.pointerId; lastX = e.clientX; lastY = e.clientY;
-  canvas.setPointerCapture(e.pointerId);
-});
-canvas.addEventListener('pointermove', e => {
-  if (e.pointerId !== lookId) return;
-  camYaw -= (e.clientX - lastX) * 0.006;
-  camPitch = THREE.MathUtils.clamp(camPitch + (e.clientY - lastY) * 0.004, 0.08, 1.2);
-  lastX = e.clientX; lastY = e.clientY;
-});
-const lookEnd = e => { if (e.pointerId === lookId) lookId = null; };
-canvas.addEventListener('pointerup', lookEnd);
-canvas.addEventListener('pointercancel', lookEnd);
-
-/* ================= GÜNCELLEME ================= */
-const clock = new THREE.Clock();
-let vy = 0, onGround = true;
-const camTarget = new THREE.Vector3();
-
-function update(dt, time) {
-  let ix = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-  let iy = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0);
-  if (joyId !== null) { ix = joyX; iy = -joyY; }
-  const il = Math.hypot(ix, iy);
-  if (il > 1) { ix /= il; iy /= il; }
-
-  const crouch = crouchBtnHeld || !!keys.KeyC || !!keys.ControlLeft;
-
-  const fx = -Math.sin(camYaw), fz = -Math.cos(camYaw);
-  const rx = Math.cos(camYaw),  rz = -Math.sin(camYaw);
-  let mx = rx * ix + fx * iy;
-  let mz = rz * ix + fz * iy;
-  const ml = Math.hypot(mx, mz);
-  if (ml > 1) { mx /= ml; mz /= ml; }
-  const moving = ml > 0.05;
-
-  const speed = crouch ? CROUCH_SPEED : WALK_SPEED;
-  const speedN = moving ? Math.min(1, ml) * (crouch ? CROUCH_SPEED / WALK_SPEED : 1) : 0;
-
-  if (moving) {
-    const targetYaw = Math.atan2(mx, mz);
-    let d = targetYaw - player.rotation.y;
-    d = Math.atan2(Math.sin(d), Math.cos(d));
-    player.rotation.y += d * Math.min(1, dt * 10);
-    player.position.x += mx * speed * Math.min(1, ml) * dt;
-    player.position.z += mz * speed * Math.min(1, ml) * dt;
-  }
-
-  if (jumpRequest && onGround && !crouch) {
-    vy = JUMP_VEL;
-    onGround = false;
-  }
-  jumpRequest = false;
-  vy += GRAVITY * dt;
-  player.position.y += vy * dt;
-  if (player.position.y <= 0) {
-    player.position.y = 0;
-    vy = 0;
-    onGround = true;
-  }
-
-  const next = !onGround ? 'jump' : crouch ? 'crouch' : moving ? 'walk' : 'idle';
-  setState(next);
-
-  if (moving && onGround) phase += dt * (4.5 + 3.5 * speedN) * Math.PI * 2 / 2.2;
-  else phase += 0; // dururken faz sabit kalır, poz yumuşakça dinlenir
-
-  if (mixer) {
-    if (clipActions.walk) clipActions.walk.timeScale = 0.6 + speedN;
-    mixer.update(dt);
-  }
-
-  if (model && B.thighL) {
-    computeTargets(state, moving && onGround, speedN, time);
-    if (!mixer) applyPose(dt, time);
-  }
-
-  const dist = 5;
-  camTarget.set(
-    player.position.x + Math.sin(camYaw) * Math.cos(camPitch) * dist,
-    player.position.y + 1.4 + Math.sin(camPitch) * dist,
-    player.position.z + Math.cos(camYaw) * Math.cos(camPitch) * dist
-  );
-  camera.position.lerp(camTarget, 1 - Math.exp(-10 * dt));
-  camera.lookAt(player.position.x, player.position.y + 1.2, player.position.z);
-
-  sun.position.set(player.position.x + 10, 20, player.position.z + 10);
-  sun.target.position.set(player.position.x, 0, player.position.z);
-  sun.target.updateMatrixWorld();
-}
-
-renderer.setAnimationLoop(() => {
-  const dt = Math.min(clock.getDelta(), 0.05);
-  update(dt, clock.elapsedTime);
-  renderer.render(scene, camera);
-});
-
-addEventListener('resize', () => {
-  camera.aspect = innerWidth / innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
-</script>
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+  </script>
 </body>
 </html>

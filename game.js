@@ -1,42 +1,813 @@
-import * as THREE from 'three';
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc3c5);scene.fog=new THREE.Fog(0x9fc3c5,90,310);
-const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,650);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.8));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;document.querySelector('#game').appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xd9efff,0x645345,2));const sun=new THREE.DirectionalLight(0xffe0b4,3);sun.position.set(-70,110,40);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-100;sun.shadow.camera.right=100;sun.shadow.camera.top=100;sun.shadow.camera.bottom=-100;scene.add(sun);
-const mat=c=>new THREE.MeshStandardMaterial({color:c,roughness:.88});const M={asphalt:mat(0x4c514f),side:mat(0xaaa08d),stone:mat(0x8a8171),cream:mat(0xd9c8a5),red:mat(0x965442),blue:mat(0x567c83),green:mat(0x627b62),dark:mat(0x252b2b),skin:mat(0xb97d5b),glass:new THREE.MeshStandardMaterial({color:0x8db2b5,roughness:.25,metalness:.2}),water:new THREE.MeshStandardMaterial({color:0x276b79,roughness:.25,metalness:.35}),gold:mat(0xd6b56e)};
-function mesh(g,geo,m,x=0,y=0,z=0){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;g.add(o);return o}function box(g,x,y,z,w,h,d,m){return mesh(g,new THREE.BoxGeometry(w,h,d),m,x,y,z)}function cyl(g,x,y,z,r1,r2,h,m,n=12){return mesh(g,new THREE.CylinderGeometry(r1,r2,h,n),m,x,y,z)}function sphere(g,x,y,z,r,m){return mesh(g,new THREE.SphereGeometry(r,12,8),m,x,y,z)}
-// Büyük şehir zemini, sahil yolu ve kıyı
-box(scene,0,-1,-30,520,2,520,mat(0x9a8b71));box(scene,0,-.2,0,15,.35,430,M.asphalt);box(scene,-9,-.05,0,3,.3,430,M.side);box(scene,9,-.05,0,3,.3,430,M.side);box(scene,0,-.8,205,520,1.5,120,M.water);box(scene,0,-.1,143,520,.4,7,mat(0xc5b99d));box(scene,0,.05,151,520,.3,8,mat(0xd1c3a5));
-for(let x=-245;x<250;x+=13){cyl(scene,x,2.2,139,.12,.12,4,M.dark,8);sphere(scene,x,4.3,139,.35,M.gold);box(scene,x,.5,145,.5,1,.5,M.stone)}
-// Eski İstanbul mahalleleri
-const facade=[M.cream,M.red,M.blue,M.green,mat(0xd1ad83),mat(0x9b8d79)];
-for(let side of [-1,1])for(let z=-190;z<125;z+=17){for(let row=0;row<2;row++){let x=side*(19+row*15),h=8+((Math.abs(z*7+row*13)%11));let g=new THREE.Group();g.position.set(x,0,z);scene.add(g);let color=facade[Math.abs(Math.floor(z/17)+row*2)%facade.length];box(g,0,h/2,0,12,h,13,color);box(g,0,h+.15,0,12.5,.4,13.5,mat(0x51483e));for(let yy=2;yy<h-1;yy+=2.7)for(let xx of [-3.5,0,3.5]){box(g,xx,yy,6.58,1.45,1.65,.1,M.dark);box(g,xx,yy,6.66,1.2,1.4,.08,M.glass);box(g,xx,yy-.8,6.7,1.5,.12,.12,M.cream)}box(g,0,1.2,6.7,1.5,2.4,.18,mat(0x49372b));if(h>11){let roof=mesh(g,new THREE.ConeGeometry(8.5,2,4),mat(0x754c3d),0,h+1,0);roof.rotation.y=Math.PI/4}}}
-// Galata yokuşu rampası ve Galata Kulesi
-const hill=box(scene,-38,5,25,48,10,90,mat(0x817760));hill.rotation.z=-.16;const ramp=box(scene,-17,3,25,15,.6,100,M.asphalt);ramp.rotation.z=-.14;for(let i=0;i<8;i++)box(scene,-17,3.3,-20+i*12,15,.08,.16,M.side);
-const tower=new THREE.Group();tower.position.set(-50,0,5);scene.add(tower);cyl(tower,0,15,0,8.2,8.2,30,mat(0xb6a58b),24);cyl(tower,0,31,0,8.7,8.7,1.1,mat(0x554b40),24);cyl(tower,0,34,0,6.8,6.8,5,mat(0x9e8c73),24);cyl(tower,0,37,0,5.8,5.8,1,mat(0x51473d),24);mesh(tower,new THREE.ConeGeometry(6.2,7,24),mat(0x55473c),0,41,0);for(let y=7;y<29;y+=4)for(let a=0;a<24;a++){let t=a*Math.PI/12;box(tower,Math.sin(t)*8.25,y,Math.cos(t)*8.25,.35,1,.2,M.dark)}for(let a=0;a<12;a++){let t=a*Math.PI/6;box(tower,Math.sin(t)*8.3,32,Math.cos(t)*8.3,.3,1.2,.3,M.gold)}
-function mosque(x,z,s=1){let g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);box(g,0,3,0,16,6,12,M.cream);cyl(g,0,7,0,5.5,5.5,1.4,mat(0x9b8d7a),16);mesh(g,new THREE.SphereGeometry(5.2,16,10,0,Math.PI*2,0,Math.PI/2),mat(0x8b938b),0,7.7,0);for(let x of [-6,6]){cyl(g,x,10,0,.38,.6,13,M.cream);cyl(g,x,17,0,.25,.38,.7,M.cream);mesh(g,new THREE.ConeGeometry(.35,1.4,8),M.gold,x,18,0)}}mosque(12,-100,1.2);mosque(60,75,.85);
-// Ağaçlar, banklar, sokak lambaları
-for(let i=0;i<60;i++){let x=(i%2?1:-1)*(13+(i%4)*3),z=-180+Math.floor(i/2)*10,g=new THREE.Group();g.position.set(x,0,z);scene.add(g);cyl(g,0,1.4,0,.25,.4,2.8,mat(0x68482f));sphere(g,0,3.6,0,1.8,mat(i%2?0x3d6949:0x50754c))}
-for(let z=-150;z<140;z+=23){box(scene,-10,.5,z,2.2,.9,.7,mat(0x755b3f));box(scene,-10,1,z,2,.15,.8,mat(0x9c8058))}
-// Eklemli karakter: kol, bacak, gövde pivotları
-function limb(parent,x,y,z,len,r,m){let p=new THREE.Group();p.position.set(x,y,z);parent.add(p);cyl(p,0,-len/2,0,r,r*.85,len,m,10);sphere(p,0,-len,0,r*.9,m);return p}
-function createHuman(shirt,pants){let root=new THREE.Group(),hips=new THREE.Group();root.add(hips);box(hips,0,1.12,0,.68,.42,.38,pants);let torso=new THREE.Group();torso.position.y=1.3;hips.add(torso);box(torso,0,.25,0,.82,.95,.46,shirt);sphere(torso,0,.88,0,.29,M.skin);sphere(torso,0,1.02,-.03,.3,mat(0x352820));let leftArm=limb(torso,-.52,.55,0,.67,.14,M.skin),rightArm=limb(torso,.52,.55,0,.67,.14,M.skin),leftLeg=limb(hips,-.22,.94,0,.78,.17,pants),rightLeg=limb(hips,.22,.94,0,.78,.17,pants);for(let a of [leftArm,rightArm])sphere(a,0,-.7,.02,.16,M.skin);return {root,hips,torso,leftArm,rightArm,leftLeg,rightLeg,phase:0}}
-const player=createHuman(mat(0x315e78),mat(0x30383b));scene.add(player.root);player.root.position.set(0,0,25);
-const npcDefs=[[-2,-3,'Cemil','Mahalleye hoş geldin!'],[3,35,'Hasan','Sahil havası bugün çok güzel.'],[-5,87,'Murat','Galata yokuşunu çıkmaya cesaretin var mı?'],[5,-65,'Ayşe','Şehrin her köşesinde ayrı bir hikâye var.'],[-2,118,'Balıkçı','Taze balık var, buyur!']];const npcs=npcDefs.map((d,i)=>{let h=createHuman(mat([0x9b543d,0x637d4c,0xb18b42,0x8a647b,0x456c7c][i]),mat(0x353535));h.root.position.set(d[0],0,d[1]);h.data={name:d[2],line:d[3]};scene.add(h.root);return h});
-// Detaylı Tofaş ve CG
-function makeCar(color){let g=new THREE.Group();box(g,0,.78,0,2.2,.72,4.1,mat(color));box(g,0,1.35,-.25,1.85,.72,2.35,mat(color));box(g,0,1.38,.98,1.72,.52,.07,M.glass);box(g,0,1.38,-1.48,1.72,.52,.07,M.glass);for(let x of [-1,1])for(let z of [-1.35,1.35]){let w=cyl(g,x,.48,z,.42,.42,.22,M.dark,16);w.rotation.z=Math.PI/2;cyl(g,x*1.12,.48,z,.22,.22,.025,M.gold,12).rotation.z=Math.PI/2}box(g,0,.85,2.08,1.7,.16,.08,M.dark);for(let x of [-.75,.75])box(g,x,.9,2.12,.35,.22,.08,M.gold);return g}const car=makeCar(0x9c3027);car.position.set(5,0,55);scene.add(car);const car2=makeCar(0x243d59);car2.position.set(-5,0,-110);car2.rotation.y=Math.PI;scene.add(car2);
-function makeBike(){let g=new THREE.Group();for(let z of [-.85,.85]){let w=mesh(g,new THREE.TorusGeometry(.38,.1,8,18),M.dark,0,.4,z);w.rotation.y=Math.PI/2}box(g,0,.9,0,.35,.7,.95,mat(0x9d2425));box(g,0,1.35,-.12,.85,.12,.35,M.dark);box(g,0,1.05,.55,.48,.25,.3,M.gold);cyl(g,0,.7,.1,.13,.13,.8,mat(0xaaa99f),8).rotation.x=Math.PI/2;return g}const bike=makeBike();bike.position.set(-2,0,52);scene.add(bike);
-let toastT;function toast(t){let e=document.querySelector('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>e.style.opacity=0,2500)}
-let joy={x:0,y:0},held=false;const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');function joystick(e){let r=stick.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y),m=34;if(l>m){x=x/l*m;y=y/l*m}joy={x:x/m,y:y/m};knob.style.transform=\`translate(\${x}px,\${y}px)\`}stick.addEventListener('pointerdown',e=>{held=true;stick.setPointerCapture(e.pointerId);joystick(e)});stick.addEventListener('pointermove',e=>{if(held)joystick(e)});for(let ev of ['pointerup','pointercancel'])stick.addEventListener(ev,()=>{held=false;joy={x:0,y:0};knob.style.transform=''});
-const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='e')interact();if(e.key.toLowerCase()==='f')vehicleToggle();if(e.key===' ')jump();if(e.key.toLowerCase()==='j')punch()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
-let nearest=null,attack=0,jumpV=0,onGround=true,inVehicle=false,activeVehicle=null,velocity=new THREE.Vector3();
-function interact(){if(nearest)toast(nearest.data.name+': '+nearest.data.line);else toast('Yakında konuşabileceğin biri yok.')}
-function punch(){if(attack>0||inVehicle)return;attack=.55;let hit=false;for(let n of npcs)if(player.root.position.distanceTo(n.root.position)<2.2){let dir=n.root.position.clone().sub(player.root.position).normalize();n.root.position.add(dir.multiplyScalar(1.4));toast(n.data.name+' yumruk darbesiyle sendeledi!');hit=true;break}if(!hit)toast('Yumruk savurdun.')}
-function jump(){if(onGround&&!inVehicle){jumpV=8.5;onGround=false}}
-function vehicleToggle(){if(inVehicle){inVehicle=false;player.root.visible=true;player.root.position.copy(activeVehicle.position).add(new THREE.Vector3(2,0,0));toast('Araçtan indin.');activeVehicle=null;return}let best=null,dist=3.8;for(let v of [car,car2,bike]){let d=player.root.position.distanceTo(v.position);if(d<dist){dist=d;best=v}}if(best){activeVehicle=best;inVehicle=true;player.root.visible=false;toast('Araca bindin. Joystick ile sür.')}else toast('Binmek için Tofaş veya CG motorun yanına yaklaş.')}
-document.querySelector('#action').onclick=interact;document.querySelector('#punch').onclick=punch;document.querySelector('#jump').onclick=jump;document.querySelector('#vehicle').onclick=vehicleToggle;
-const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04),f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0)-joy.y,side=(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0)+joy.x,len=Math.hypot(f,side);if(len>1){f/=len;side/=len}let cf=new THREE.Vector3(Math.sin(camera.rotation.y),0,Math.cos(camera.rotation.y)),cr=new THREE.Vector3(cf.z,0,-cf.x),wish=cf.multiplyScalar(f).add(cr.multiplyScalar(side));if(wish.lengthSq()>0)wish.normalize();let speed=inVehicle?13:6.2,desired=wish.multiplyScalar(speed);velocity.x=THREE.MathUtils.damp(velocity.x,desired.x,len?9:7,dt);velocity.z=THREE.MathUtils.damp(velocity.z,desired.z,len?9:7,dt);if(wish.lengthSq()>0){let yaw=Math.atan2(wish.x,wish.z),diff=Math.atan2(Math.sin(yaw-player.root.rotation.y),Math.cos(yaw-player.root.rotation.y));player.root.rotation.y+=diff*Math.min(1,dt*10)}if(inVehicle&&activeVehicle){activeVehicle.position.x+=velocity.x*dt;activeVehicle.position.z+=velocity.z*dt;activeVehicle.rotation.y=player.root.rotation.y;player.root.position.copy(activeVehicle.position)}else{player.root.position.x+=velocity.x*dt;player.root.position.z+=velocity.z*dt;player.root.position.x=THREE.MathUtils.clamp(player.root.position.x,-105,105);player.root.position.z=THREE.MathUtils.clamp(player.root.position.z,-205,175);if(!onGround||jumpV>0){player.root.position.y+=jumpV*dt;jumpV-=22*dt;if(player.root.position.y<=0){player.root.position.y=0;jumpV=0;onGround=true}}}
-let forward=Math.sin(player.root.rotation.y)*velocity.x+Math.cos(player.root.rotation.y)*velocity.z,moving=Math.hypot(velocity.x,velocity.z)>.35;player.phase+=dt*(moving?Math.min(13,5+Math.abs(forward)*1.1):2);let gait=Math.sin(player.phase)*(moving?.62:0),back=forward<-.25;player.leftLeg.rotation.x=gait*(back?-.7:1);player.rightLeg.rotation.x=-gait*(back?-.7:1);player.leftArm.rotation.x=-gait*.65;player.rightArm.rotation.x=gait*.65;player.torso.rotation.z=THREE.MathUtils.damp(player.torso.rotation.z,-side*.06,6,dt);player.torso.rotation.x=THREE.MathUtils.damp(player.torso.rotation.x,moving?-.08:0,5,dt);if(attack>0){attack-=dt;let t=1-attack/.55;player.rightArm.rotation.x=-Math.sin(t*Math.PI)*2.3;player.rightArm.rotation.z=-Math.sin(t*Math.PI)*.35}
-nearest=null;let dmin=3;for(let n of npcs){let d=player.root.position.distanceTo(n.root.position);if(d<dmin){dmin=d;nearest=n}}document.querySelector('#action').textContent=nearest?'KONUŞ':'ETKİLEŞ';document.querySelector('#vehicle').textContent=inVehicle?'İN':'ARACA BİN';document.querySelector('#speed').textContent=Math.round(Math.hypot(velocity.x,velocity.z)*3.6)+' KM/H';
-let target=new THREE.Vector3(player.root.position.x,player.root.position.y+5.4,player.root.position.z-9);camera.position.lerp(target,1-Math.pow(.001,dt));camera.lookAt(player.root.position.x,player.root.position.y+1.2,player.root.position.z);renderer.render(scene,camera)}camera.position.set(0,7,16);camera.lookAt(0,1,25);animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
+
+// =====================================
+// İSTANBUL SOKAKLARI - GAME.JS
+// =====================================
+
+// Hata ekranı
+function showError(message) {
+  const panel = document.createElement("div");
+  panel.style.cssText =
+    "position:fixed;z-index:99999;top:10px;left:10px;right:10px;padding:16px;background:#761d1d;color:white;font:14px Arial;border-radius:10px;white-space:pre-wrap";
+  panel.textContent = "OYUN HATASI:\n" + message;
+  document.body.appendChild(panel);
+}
+
+window.addEventListener("error", e => showError(e.message));
+window.addEventListener("unhandledrejection", e =>
+  showError(String(e.reason))
+);
+
+// Sahne
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9bc2c7);
+scene.fog = new THREE.Fog(0x9bc2c7, 100, 360);
+
+const camera = new THREE.PerspectiveCamera(
+  65,
+  innerWidth / innerHeight,
+  0.1,
+  700
+);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: "high-performance"
+});
+
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.7));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.15;
+
+document.getElementById("game").appendChild(renderer.domElement);
+
+// Işıklar
+scene.add(new THREE.HemisphereLight(0xdceeff, 0x655443, 2));
+
+const sun = new THREE.DirectionalLight(0xffe2b5, 3);
+sun.position.set(-80, 120, 60);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -150;
+sun.shadow.camera.right = 150;
+sun.shadow.camera.top = 150;
+sun.shadow.camera.bottom = -150;
+scene.add(sun);
+
+// Materyaller
+function material(color, roughness = 0.85) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness
+  });
+}
+
+const M = {
+  road: material(0x454b4b),
+  pavement: material(0xb4a58d),
+  cream: material(0xd9c8a7),
+  red: material(0x985744),
+  blue: material(0x597d85),
+  green: material(0x667b5c),
+  dark: material(0x292d2d),
+  skin: material(0xb97d5b),
+  glass: material(0x8db8bd, 0.25),
+  gold: material(0xd8b96f),
+  water: material(0x246b7b, 0.22)
+};
+
+function addBox(parent, x, y, z, w, h, d, mat) {
+  const obj = new THREE.Mesh(
+    new THREE.BoxGeometry(w, h, d),
+    mat
+  );
+  obj.position.set(x, y, z);
+  obj.castShadow = true;
+  obj.receiveShadow = true;
+  parent.add(obj);
+  return obj;
+}
+
+function addCylinder(parent, x, y, z, r1, r2, h, mat, sides = 16) {
+  const obj = new THREE.Mesh(
+    new THREE.CylinderGeometry(r1, r2, h, sides),
+    mat
+  );
+  obj.position.set(x, y, z);
+  obj.castShadow = true;
+  obj.receiveShadow = true;
+  parent.add(obj);
+  return obj;
+}
+
+function addSphere(parent, x, y, z, r, mat) {
+  const obj = new THREE.Mesh(
+    new THREE.SphereGeometry(r, 16, 12),
+    mat
+  );
+  obj.position.set(x, y, z);
+  obj.castShadow = true;
+  parent.add(obj);
+  return obj;
+}
+
+// =====================================
+// ŞEHİR VE YOLLAR
+// =====================================
+
+addBox(scene, 0, -1.2, 0, 520, 2, 520, material(0x96866e));
+
+// Ana yol
+addBox(scene, 0, -0.05, 0, 18, 0.3, 430, M.road);
+addBox(scene, -10, 0, 0, 3, 0.35, 430, M.pavement);
+addBox(scene, 10, 0, 0, 3, 0.35, 430, M.pavement);
+
+// Sahil ve deniz
+addBox(scene, 0, -0.7, 210, 520, 1.2, 150, M.water);
+addBox(scene, 0, 0, 135, 520, 0.5, 8, M.pavement);
+addBox(scene, 0, 0, 145, 520, 0.5, 8, material(0xc6b89d));
+
+// Yol çizgileri
+for (let z = -200; z < 180; z += 12) {
+  addBox(scene, 0, 0.13, z, 0.18, 0.03, 5, material(0xe5d8b6));
+}
+
+// Mahalle binaları
+const buildingColors = [
+  M.cream, M.red, M.blue, M.green,
+  material(0xc6a77f), material(0x958878)
+];
+
+for (const side of [-1, 1]) {
+  for (let z = -190; z < 130; z += 17) {
+    for (let row = 0; row < 2; row++) {
+      const x = side * (19 + row * 15);
+      const height = 8 + Math.abs(Math.floor(z + row * 7) % 7);
+      const group = new THREE.Group();
+      group.position.set(x, 0, z);
+      scene.add(group);
+
+      const color = buildingColors[
+        Math.abs(Math.floor(z / 17) + row * 2) %
+        buildingColors.length
+      ];
+
+      addBox(group, 0, height / 2, 0, 12, height, 13, color);
+      addBox(group, 0, height + 0.2, 0, 12.5, 0.4, 13.5, M.dark);
+
+      // Pencereler
+      for (let y = 2; y < height - 1; y += 2.8) {
+        for (const wx of [-3.5, 0, 3.5]) {
+          addBox(group, wx, y, 6.58, 1.5, 1.7, 0.12, M.dark);
+          addBox(group, wx, y, 6.67, 1.2, 1.4, 0.08, M.glass);
+          addBox(group, wx, y - 0.85, 6.7, 1.55, 0.12, 0.12, M.cream);
+        }
+      }
+
+      // Kapı
+      addBox(group, 0, 1.1, 6.7, 1.5, 2.2, 0.18, material(0x50382a));
+
+      // Çatı
+      if (height > 11) {
+        const roof = new THREE.Mesh(
+          new THREE.ConeGeometry(8, 2, 4),
+          material(0x754b3c)
+        );
+        roof.position.y = height + 1;
+        roof.rotation.y = Math.PI / 4;
+        group.add(roof);
+      }
+    }
+  }
+}
+
+// =====================================
+// GALATA KULESİ VE YOKUŞ
+// =====================================
+
+const hill = addBox(
+  scene, -38, 4, 20, 48, 9, 100,
+  material(0x877761)
+);
+hill.rotation.z = -0.13;
+
+const ramp = addBox(
+  scene, -17, 3, 20, 16, 0.6, 110, M.road
+);
+ramp.rotation.z = -0.13;
+
+const tower = new THREE.Group();
+tower.position.set(-50, 0, 5);
+scene.add(tower);
+
+addCylinder(tower, 0, 15, 0, 8, 8, 30, material(0xb7a58b), 32);
+addCylinder(tower, 0, 31, 0, 8.5, 8.5, 1, M.dark, 32);
+addCylinder(tower, 0, 34, 0, 6.7, 6.7, 5, material(0xa39279), 32);
+addCylinder(tower, 0, 37, 0, 5.8, 5.8, 1, M.dark, 32);
+
+const towerRoof = new THREE.Mesh(
+  new THREE.ConeGeometry(6, 7, 32),
+  material(0x51473d)
+);
+towerRoof.position.y = 41;
+tower.add(towerRoof);
+
+// Kule pencereleri
+for (let i = 0; i < 24; i++) {
+  const a = i * Math.PI / 12;
+  addBox(
+    tower,
+    Math.sin(a) * 8.1,
+    12,
+    Math.cos(a) * 8.1,
+    0.4, 1.5, 0.25,
+    M.dark
+  );
+}
+
+// =====================================
+// CAMİLER
+// =====================================
+
+function createMosque(x, z, scale = 1) {
+  const g = new THREE.Group();
+  g.position.set(x, 0, z);
+  g.scale.setScalar(scale);
+  scene.add(g);
+
+  addBox(g, 0, 3, 0, 16, 6, 12, M.cream);
+  addCylinder(g, 0, 7, 0, 5.5, 5.5, 1.3, M.gold);
+
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(5.2, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+    material(0x8d9993)
+  );
+  dome.position.y = 7.5;
+  g.add(dome);
+
+  for (const xPos of [-6, 6]) {
+    addCylinder(g, xPos, 10, 0, 0.3, 0.5, 13, M.cream);
+    addCylinder(g, xPos, 17, 0, 0.25, 0.3, 0.7, M.gold);
+    const tip = new THREE.Mesh(
+      new THREE.ConeGeometry(0.35, 1.5, 8),
+      M.gold
+    );
+    tip.position.set(xPos, 18, 0);
+    g.add(tip);
+  }
+}
+
+createMosque(12, -100, 1.2);
+createMosque(60, 75, 0.85);
+
+// Ağaçlar
+for (let i = 0; i < 50; i++) {
+  const x = i % 2 ? 14 : -14;
+  const z = -180 + i * 6;
+
+  addCylinder(scene, x, 1.5, z, 0.25, 0.35, 3, material(0x68482f));
+  addSphere(scene, x, 3.7, z, 1.8, material(0x47704a));
+}
+
+// =====================================
+// EKLEMLİ KARAKTER
+// =====================================
+
+function createLimb(parent, x, y, z, length, radius, mat) {
+  const pivot = new THREE.Group();
+  pivot.position.set(x, y, z);
+  parent.add(pivot);
+
+  const part = new THREE.Mesh(
+    new THREE.CylinderGeometry(radius * 0.85, radius, length, 12),
+    mat
+  );
+  part.position.y = -length / 2;
+  part.castShadow = true;
+  pivot.add(part);
+
+  addSphere(pivot, 0, -length, 0, radius, mat);
+  return pivot;
+}
+
+function createCharacter(shirtColor, pantsColor) {
+  const root = new THREE.Group();
+  const hips = new THREE.Group();
+  root.add(hips);
+
+  addBox(hips, 0, 1.1, 0, 0.7, 0.4, 0.4, pantsColor);
+
+  const torso = new THREE.Group();
+  torso.position.y = 1.3;
+  hips.add(torso);
+
+  addBox(torso, 0, 0.3, 0, 0.85, 0.95, 0.45, shirtColor);
+  addSphere(torso, 0, 0.95, 0, 0.29, M.skin);
+  addSphere(torso, 0, 1.1, -0.02, 0.3, material(0x30251e));
+
+  const leftArm = createLimb(torso, -0.52, 0.65, 0, 0.7, 0.14, M.skin);
+  const rightArm = createLimb(torso, 0.52, 0.65, 0, 0.7, 0.14, M.skin);
+
+  const leftLeg = createLimb(hips, -0.22, 0.95, 0, 0.8, 0.17, pantsColor);
+  const rightLeg = createLimb(hips, 0.22, 0.95, 0, 0.8, 0.17, pantsColor);
+
+  return {
+    root,
+    torso,
+    leftArm,
+    rightArm,
+    leftLeg,
+    rightLeg,
+    phase: 0
+  };
+}
+
+const player = createCharacter(
+  material(0x315e78),
+  material(0x30383b)
+);
+
+player.root.position.set(0, 0, 25);
+scene.add(player.root);
+
+// =====================================
+// NPC KARAKTERLER
+// =====================================
+
+const npcData = [
+  [-3, -5, "Cemil", "Mahalleye hoş geldin!"],
+  [4, 35, "Hasan", "Sahil bugün çok güzel."],
+  [-5, 85, "Murat", "Galata yokuşuna çık bakalım!"],
+  [5, -65, "Ayşe", "İstanbul'un her köşesi ayrı güzel."],
+  [-2, 115, "Balıkçı", "Taze balık var!"]
+];
+
+const npcs = npcData.map((data, i) => {
+  const npc = createCharacter(
+    material([0x98543d, 0x637d4c, 0xb18b42, 0x80617a, 0x456c7c][i]),
+    material(0x343434)
+  );
+
+  npc.root.position.set(data[0], 0, data[1]);
+  npc.name = data[2];
+  npc.dialogue = data[3];
+  scene.add(npc.root);
+  return npc;
+});
+
+// =====================================
+// TOFAŞ MODELİ
+// =====================================
+
+function createCar(color) {
+  const g = new THREE.Group();
+  const body = material(color);
+
+  addBox(g, 0, 0.8, 0, 2.2, 0.7, 4.1, body);
+  addBox(g, 0, 1.35, -0.25, 1.85, 0.7, 2.35, body);
+
+  addBox(g, 0, 1.38, 0.98, 1.7, 0.5, 0.08, M.glass);
+  addBox(g, 0, 1.38, -1.48, 1.7, 0.5, 0.08, M.glass);
+
+  for (const x of [-1.05, 1.05]) {
+    for (const z of [-1.35, 1.35]) {
+      const wheel = addCylinder(
+        g, x, 0.48, z, 0.42, 0.42, 0.22, M.dark, 20
+      );
+      wheel.rotation.z = Math.PI / 2;
+    }
+  }
+
+  addBox(g, 0, 0.85, 2.08, 1.7, 0.16, 0.08, M.dark);
+  addBox(g, 0, 0.85, -2.08, 1.7, 0.16, 0.08, M.dark);
+
+  for (const x of [-0.75, 0.75]) {
+    addBox(g, x, 0.95, 2.13, 0.35, 0.2, 0.08, M.gold);
+  }
+
+  return g;
+}
+
+const car = createCar(0x9c3027);
+car.position.set(5, 0, 55);
+scene.add(car);
+
+const car2 = createCar(0x243d59);
+car2.position.set(-5, 0, -110);
+car2.rotation.y = Math.PI;
+scene.add(car2);
+
+// =====================================
+// CG MOTOSİKLET
+// =====================================
+
+function createBike() {
+  const g = new THREE.Group();
+
+  for (const z of [-0.8, 0.8]) {
+    const wheel = new THREE.Mesh(
+      new THREE.TorusGeometry(0.38, 0.1, 10, 20),
+      M.dark
+    );
+    wheel.position.set(0, 0.4, z);
+    wheel.rotation.y = Math.PI / 2;
+    g.add(wheel);
+  }
+
+  addBox(g, 0, 0.9, 0, 0.35, 0.6, 0.9, material(0x9d2425));
+  addBox(g, 0, 1.3, -0.1, 0.8, 0.12, 0.3, M.dark);
+  addBox(g, 0, 1.05, 0.5, 0.45, 0.2, 0.3, M.gold);
+
+  return g;
+}
+
+const bike = createBike();
+bike.position.set(-2, 0, 52);
+scene.add(bike);
+
+// =====================================
+// KONTROLLER
+// =====================================
+
+const joy = { x: 0, y: 0 };
+let joystickActive = false;
+
+const stick = document.getElementById("stick");
+const knob = document.getElementById("knob");
+
+if (stick && knob) {
+  function moveJoystick(e) {
+    const rect = stick.getBoundingClientRect();
+
+    let x = e.clientX - rect.left - rect.width / 2;
+    let y = e.clientY - rect.top - rect.height / 2;
+
+    const max = 32;
+    const length = Math.hypot(x, y);
+
+    if (length > max) {
+      x = x / length * max;
+      y = y / length * max;
+    }
+
+    joy.x = x / max;
+    joy.y = y / max;
+    knob.style.transform = `translate(${x}px, ${y}px)`;
+  }
+
+  stick.addEventListener("pointerdown", e => {
+    joystickActive = true;
+    stick.setPointerCapture(e.pointerId);
+    moveJoystick(e);
+  });
+
+  stick.addEventListener("pointermove", e => {
+    if (joystickActive) moveJoystick(e);
+  });
+
+  function releaseJoystick() {
+    joystickActive = false;
+    joy.x = 0;
+    joy.y = 0;
+    knob.style.transform = "translate(0,0)";
+  }
+
+  stick.addEventListener("pointerup", releaseJoystick);
+  stick.addEventListener("pointercancel", releaseJoystick);
+}
+
+// Klavye
+const keys = {};
+
+window.addEventListener("keydown", e => {
+  keys[e.key.toLowerCase()] = true;
+
+  if (e.key.toLowerCase() === "e") interact();
+  if (e.key.toLowerCase() === "f") toggleVehicle();
+  if (e.key.toLowerCase() === "j") punch();
+  if (e.code === "Space") jump();
+});
+
+window.addEventListener("keyup", e => {
+  keys[e.key.toLowerCase()] = false;
+});
+
+// =====================================
+// OYUNCU HAREKETİ
+// =====================================
+
+let velocity = new THREE.Vector3();
+let attackTimer = 0;
+let jumpVelocity = 0;
+let grounded = true;
+
+let nearestNPC = null;
+let inVehicle = false;
+let activeVehicle = null;
+
+function notify(message) {
+  const el = document.getElementById("toast");
+  if (!el) return;
+
+  el.textContent = message;
+  el.style.opacity = "1";
+
+  clearTimeout(notify.timer);
+  notify.timer = setTimeout(() => {
+    el.style.opacity = "0";
+  }, 2500);
+}
+
+function interact() {
+  if (nearestNPC) {
+    notify(nearestNPC.name + ": " + nearestNPC.dialogue);
+  } else {
+    notify("Yakında konuşabileceğin biri yok.");
+  }
+}
+
+function punch() {
+  if (attackTimer > 0 || inVehicle) return;
+
+  attackTimer = 0.55;
+
+  let hit = false;
+
+  for (const npc of npcs) {
+    if (player.root.position.distanceTo(npc.root.position) < 2.4) {
+      const direction = npc.root.position
+        .clone()
+        .sub(player.root.position)
+        .normalize();
+
+      npc.root.position.add(direction.multiplyScalar(1.5));
+      notify(npc.name + " darbe aldı!");
+      hit = true;
+      break;
+    }
+  }
+
+  if (!hit) notify("Yumruk savurdun.");
+}
+
+function jump() {
+  if (grounded && !inVehicle) {
+    jumpVelocity = 8;
+    grounded = false;
+  }
+}
+
+function toggleVehicle() {
+  if (inVehicle) {
+    inVehicle = false;
+    player.root.visible = true;
+    player.root.position.copy(activeVehicle.position);
+    player.root.position.x += 2;
+    activeVehicle = null;
+    notify("Araçtan indin.");
+    return;
+  }
+
+  let best = null;
+  let bestDistance = 4;
+
+  for (const vehicle of [car, car2, bike]) {
+    const distance = player.root.position.distanceTo(vehicle.position);
+
+    if (distance < bestDistance) {
+      bestDistance = distance;
+      best = vehicle;
+    }
+  }
+
+  if (best) {
+    activeVehicle = best;
+    inVehicle = true;
+    player.root.visible = false;
+    notify("Araca bindin. Joystick ile sür!");
+  } else {
+    notify("Araca binmek için yakınına gel.");
+  }
+}
+
+// Buton bağlantıları
+document.getElementById("action").onclick = interact;
+document.getElementById("punch").onclick = punch;
+document.getElementById("jump").onclick = jump;
+document.getElementById("vehicle").onclick = toggleVehicle;
+
+// =====================================
+// KAMERA VE OYUN DÖNGÜSÜ
+// =====================================
+
+const clock = new THREE.Clock();
+
+function animate() {
+  requestAnimationFrame(animate);
+
+  const dt = Math.min(clock.getDelta(), 0.04);
+
+  let forward =
+    (keys.w || keys.arrowup ? 1 : 0) -
+    (keys.s || keys.arrowdown ? 1 : 0) -
+    joy.y;
+
+  let sideways =
+    (keys.d || keys.arrowright ? 1 : 0) -
+    (keys.a || keys.arrowleft ? 1 : 0) +
+    joy.x;
+
+  const inputLength = Math.hypot(forward, sideways);
+
+  if (inputLength > 1) {
+    forward /= inputLength;
+    sideways /= inputLength;
+  }
+
+  // Kamera yönüne göre hareket
+  const camForward = new THREE.Vector3();
+  camera.getWorldDirection(camForward);
+  camForward.y = 0;
+  camForward.normalize();
+
+  const camRight = new THREE.Vector3(
+    camForward.z, 0, -camForward.x
+  );
+
+  const movement = camForward.clone()
+    .multiplyScalar(forward)
+    .add(camRight.multiplyScalar(sideways));
+
+  if (movement.lengthSq() > 0) movement.normalize();
+
+  const speed = inVehicle ? 13 : 6;
+
+  const targetVelocity = movement.clone().multiplyScalar(speed);
+
+  velocity.x = THREE.MathUtils.damp(
+    velocity.x, targetVelocity.x,
+    inputLength ? 9 : 7, dt
+  );
+
+  velocity.z = THREE.MathUtils.damp(
+    velocity.z, targetVelocity.z,
+    inputLength ? 9 : 7, dt
+  );
+
+  // Karakterin yüz yönü
+  if (movement.lengthSq() > 0 && forward >= -0.15) {
+    const yaw = Math.atan2(movement.x, movement.z);
+
+    let difference = Math.atan2(
+      Math.sin(yaw - player.root.rotation.y),
+      Math.cos(yaw - player.root.rotation.y)
+    );
+
+    player.root.rotation.y += difference * Math.min(1, dt * 10);
+  }
+
+  // Hareket
+  if (inVehicle && activeVehicle) {
+    activeVehicle.position.x += velocity.x * dt;
+    activeVehicle.position.z += velocity.z * dt;
+    activeVehicle.rotation.y = player.root.rotation.y;
+    player.root.position.copy(activeVehicle.position);
+  } else {
+    player.root.position.x += velocity.x * dt;
+    player.root.position.z += velocity.z * dt;
+
+    player.root.position.x = THREE.MathUtils.clamp(
+      player.root.position.x, -110, 110
+    );
+
+    player.root.position.z = THREE.MathUtils.clamp(
+      player.root.position.z, -210, 175
+    );
+
+    // Zıplama fiziği
+    if (!grounded) {
+      player.root.position.y += jumpVelocity * dt;
+      jumpVelocity -= 22 * dt;
+
+      if (player.root.position.y <= 0) {
+        player.root.position.y = 0;
+        jumpVelocity = 0;
+        grounded = true;
+      }
+    }
+  }
+
+  // Yürüme animasyonu
+  const moving = inputLength > 0.1;
+  player.phase += dt * (moving ? 9 : 2);
+
+  const gait = Math.sin(player.phase) * (moving ? 0.65 : 0);
+
+  // İleri ve geri adım ayrımı
+  const backward = forward < -0.15;
+
+  player.leftLeg.rotation.x = backward ? -gait : gait;
+  player.rightLeg.rotation.x = backward ? gait : -gait;
+
+  player.leftArm.rotation.x = backward ? gait * 0.5 : -gait * 0.5;
+  player.rightArm.rotation.x = backward ? -gait * 0.5 : gait * 0.5;
+
+  player.torso.rotation.x = THREE.MathUtils.damp(
+    player.torso.rotation.x,
+    moving ? -0.08 : 0,
+    5,
+    dt
+  );
+
+  // Yumruk animasyonu
+  if (attackTimer > 0) {
+    attackTimer -= dt;
+
+    const progress = 1 - attackTimer / 0.55;
+    const punchMotion = Math.sin(progress * Math.PI);
+
+    player.rightArm.rotation.x = -punchMotion * 2.4;
+    player.rightArm.rotation.z = -punchMotion * 0.3;
+  } else {
+    player.rightArm.rotation.z = THREE.MathUtils.damp(
+      player.rightArm.rotation.z, 0, 10, dt
+    );
+  }
+
+  // En yakın NPC
+  nearestNPC = null;
+  let nearestDistance = 3.5;
+
+  for (const npc of npcs) {
+    const distance = player.root.position.distanceTo(npc.root.position);
+
+    if (distance < nearestDistance) {
+      nearestDistance = distance;
+      nearestNPC = npc;
+    }
+  }
+
+  // HUD
+  const actionButton = document.getElementById("action");
+  const vehicleButton = document.getElementById("vehicle");
+  const speedText = document.getElementById("speed");
+
+  if (actionButton) {
+    actionButton.textContent = nearestNPC ? "KONUŞ" : "ETKİLEŞ";
+  }
+
+  if (vehicleButton) {
+    vehicleButton.textContent = inVehicle ? "İN" : "ARACA BİN";
+  }
+
+  if (speedText) {
+    speedText.textContent =
+      Math.round(Math.hypot(velocity.x, velocity.z) * 3.6) +
+      " KM/H";
+  }
+
+  // Kamera takibi
+  const cameraTarget = new THREE.Vector3(
+    player.root.position.x,
+    player.root.position.y + 5.2,
+    player.root.position.z - 9
+  );
+
+  camera.position.lerp(
+    cameraTarget,
+    1 - Math.pow(0.001, dt)
+  );
+
+  camera.lookAt(
+    player.root.position.x,
+    player.root.position.y + 1.2,
+    player.root.position.z
+  );
+
+  renderer.render(scene, camera);
+}
+
+// İlk kamera konumu
+camera.position.set(0, 7, 16);
+camera.lookAt(0, 1, 25);
+
+// Başlat
+try {
+  animate();
+} catch (error) {
+  showError(error.stack || error.message);
+}
+
+// Ekran boyutu değişimi
+window.addEventListener("resize", () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+notify("İstanbul Sokakları yükleniyor!");

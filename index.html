@@ -1,504 +1,489 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>İstanbul 2018 — Sokakta</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>İstanbul Sürüş</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { width:100%; height:100%; overflow:hidden; background:#1a1a1a;
-    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-  #game { position:fixed; inset:0; }
-  #hud { position:fixed; inset:0; pointer-events:none; z-index:10; }
-  .btn { position:absolute; pointer-events:auto; background:rgba(0,0,0,.55);
-    color:#fff; border:1px solid rgba(255,255,255,.25); border-radius:12px;
-    padding:14px 18px; font-size:14px; font-weight:600; backdrop-filter:blur(6px);
-    user-select:none; }
-  .btn:active { background:rgba(255,255,255,.2); }
-  #modeBtn { top:16px; right:16px; }
-  #hint { position:absolute; top:16px; left:16px; color:#fff; font-size:13px;
-    background:rgba(0,0,0,.5); padding:8px 12px; border-radius:8px;
-    max-width:60%; line-height:1.4; }
-  #joy { position:absolute; bottom:24px; left:24px; width:140px; height:140px;
-    border-radius:50%; background:rgba(0,0,0,.35); pointer-events:auto;
-    border:1px solid rgba(255,255,255,.2); }
-  #joyKnob { position:absolute; width:56px; height:56px; border-radius:50%;
-    background:rgba(255,255,255,.55); left:42px; top:42px; }
-  #gasBtn { position:absolute; bottom:24px; right:24px; width:90px; height:90px;
-    border-radius:50%; background:rgba(76,175,80,.7); pointer-events:auto;
-    display:flex; align-items:center; justify-content:center; color:#fff;
-    font-weight:700; font-size:14px; border:1px solid rgba(255,255,255,.3); }
-  #brakeBtn { position:absolute; bottom:130px; right:24px; width:90px; height:90px;
-    border-radius:50%; background:rgba(244,67,54,.7); pointer-events:auto;
-    display:flex; align-items:center; justify-content:center; color:#fff;
-    font-weight:700; font-size:14px; border:1px solid rgba(255,255,255,.3); }
-  #loading { position:fixed; inset:0; background:#111; color:#fff;
-    display:flex; align-items:center; justify-content:center; z-index:100;
-    font-size:16px; }
+html,body{margin:0;height:100%;overflow:hidden;background:#000;font-family:system-ui,sans-serif;touch-action:none;-webkit-user-select:none;user-select:none}
+canvas{display:block}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9;color:#fff}
+.overlay.hide{display:none}
+.big{font-size:19px;padding:14px 30px;border:0;border-radius:14px;background:#e53935;color:#fff;font-weight:700;min-width:240px}
+.set{display:flex;flex-direction:column;gap:8px;width:260px;font-size:15px}
+.set select{font-size:15px;padding:6px}
+#hud{position:fixed;top:12px;left:14px;color:#fff;font-weight:800;text-shadow:0 0 4px #000;z-index:5;pointer-events:none}
+#spd{font-size:38px}
+#hud small{font-size:15px;opacity:.9}
+#rpm{position:fixed;top:14px;left:50%;transform:translateX(-50%);width:40%;height:10px;background:rgba(255,255,255,.2);border-radius:6px;z-index:5;overflow:hidden;pointer-events:none}
+#rpmF{height:100%;width:0;background:linear-gradient(90deg,#4caf50,#ffeb3b,#f44336)}
+#warn{position:fixed;top:36%;left:0;right:0;text-align:center;color:#ff3b30;font-size:28px;font-weight:900;text-shadow:0 0 6px #000;z-index:6;pointer-events:none;display:none}
+#msg{position:fixed;top:22%;left:0;right:0;text-align:center;color:#fff;font-size:20px;font-weight:800;text-shadow:0 0 6px #000;z-index:6;pointer-events:none;display:none}
+.b{position:fixed;z-index:5;border-radius:50%;background:rgba(255,255,255,.2);border:2px solid rgba(255,255,255,.55);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none}
+.top{position:fixed;top:12px;right:12px;z-index:5;display:flex;gap:8px}
+.top button{padding:10px 14px;border-radius:10px;border:0;background:rgba(0,0,0,.55);color:#fff;font-weight:700;font-size:14px}
 </style>
 </head>
 <body>
-<div id="game"></div>
-<div id="hud">
-  <div id="hint">Sürüş: joystick + gaz/fren. İnmek için sağ üstteki buton.</div>
-  <button class="btn" id="modeBtn">İn</button>
-  <div id="joy"><div id="joyKnob"></div></div>
-  <div id="gasBtn">GAZ</div>
-  <div id="brakeBtn">FREN</div>
+
+<div id="menu" class="overlay">
+  <h2 style="margin:0 0 6px">İstanbul Sürüş</h2>
+  <button class="big" data-v="bike" data-f="motorcycle_yamaha_-_mt_07_2024.glb">🏍️ Motor</button>
+  <button class="big" data-v="car" data-f="tofas_dogan_slx_beyaz.glb" style="background:#1e88e5">🚗 Tofaş Doğan SLX</button>
+  <button class="big" data-v="car" data-f="2011_volkswagen_polo_gti.glb" style="background:#1e88e5">🚗 VW Polo GTI</button>
+  <button class="big" id="openSet" style="background:#555;min-width:240px">⚙️ Ayarlar</button>
 </div>
-<div id="loading">Yükleniyor…</div>
 
-<script type="importmap">
-{ "imports": { "three": "https://unpkg.com/three@0.160.0/build/three.module.js" } }
-</script>
-<script type="module">
-import * as THREE from 'three';
+<div id="set" class="overlay hide">
+  <h3 style="margin:0 0 6px">Ayarlar</h3>
+  <div class="set">
+    <label>Buton boyutu <input id="sz" type="range" min="50" max="130"></label>
+    <label>Buton saydamlığı <input id="op" type="range" min="0.15" max="1" step="0.05"></label>
+    <label><input id="sw" type="checkbox"> Sol ve sağ butonları yer değiştir</label>
+    <label>Vites modu
+      <select id="md">
+        <option value="auto">Otomatik</option>
+        <option value="manual">Manuel (debriyajla)</option>
+      </select>
+    </label>
+  </div>
+  <button class="big" id="sClose" style="background:#333">Kapat</button>
+</div>
 
-// ---------- SAHNE ----------
-const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9fb8cc);
-scene.fog = new THREE.Fog(0x9fb8cc, 40, 160);
+<div id="hud"><div id="spd">0</div><small>km/h · vites <span id="gr">1</span> · <span id="mode"></span></small></div>
+<div id="rpm"><div id="rpmF"></div></div>
+<div class="top">
+  <button id="bCam">Kamera</button>
+  <button id="bSetIn">⚙️</button>
+  <button id="bMenu">Menü</button>
+</div>
+<div id="warn"></div>
+<div id="msg"></div>
 
-const camera = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, 0.1, 400);
-const renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
-renderer.setSize(innerWidth, innerHeight);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-document.getElementById('game').appendChild(renderer.domElement);
+<div class="b" id="bGaz">GAZ</div>
+<div class="b" id="bFren">FREN</div>
+<div class="b" id="bUp">▲</div>
+<div class="b" id="bDn">▼</div>
+<div class="b" id="bSol">◀</div>
+<div class="b" id="bSag">▶</div>
+<div class="b" id="bKlc">DEB</div>
 
-// ---------- IŞIK ----------
-const hemi = new THREE.HemisphereLight(0xbcd6ea, 0x4a4038, 0.9);
-scene.add(hemi);
-const sun = new THREE.DirectionalLight(0xfff2d8, 1.4);
-sun.position.set(30, 50, 20);
-sun.castShadow = true;
-sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left = -60; sun.shadow.camera.right = 60;
-sun.shadow.camera.top = 60; sun.shadow.camera.bottom = -60;
-sun.shadow.camera.far = 150;
-scene.add(sun);
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const UP = new THREE.Vector3(0,1,0);
+// Model orientation: set true if a GLB appears facing backwards
+const FLIP = { bike:false, car:false };
+const CAP = [15,0,35,60,90,120,150,180];   // km/h, index = gear+1 (R,N,1..6)
+const RAT = [3,0,3.4,2.4,1.9,1.5,1.25,1.1];
 
-// ---------- MATERYALLER (paylaşımlı) ----------
-const M = {
-  asphalt: new THREE.MeshStandardMaterial({ color:0x3a3a3e, roughness:0.95 }),
-  sidewalk: new THREE.MeshStandardMaterial({ color:0x9a9488, roughness:0.9 }),
-  building: new THREE.MeshStandardMaterial({ color:0xd8c8a8, roughness:0.85 }),
-  building2: new THREE.MeshStandardMaterial({ color:0xc4a888, roughness:0.85 }),
-  building3: new THREE.MeshStandardMaterial({ color:0xb8c0c8, roughness:0.85 }),
-  window: new THREE.MeshStandardMaterial({ color:0x2a3a4a, roughness:0.3, metalness:0.5 }),
-  red: new THREE.MeshStandardMaterial({ color:0xb82a2a, roughness:0.5, metalness:0.3 }),
-  yellow: new THREE.MeshStandardMaterial({ color:0xe8c020, roughness:0.5, metalness:0.2 }),
-  white: new THREE.MeshStandardMaterial({ color:0xe8e8e8, roughness:0.4, metalness:0.3 }),
-  black: new THREE.MeshStandardMaterial({ color:0x1a1a1a, roughness:0.6 }),
-  chrome: new THREE.MeshStandardMaterial({ color:0xc8c8d0, roughness:0.2, metalness:0.9 }),
-  glass: new THREE.MeshStandardMaterial({ color:0x2a3a4a, roughness:0.1, metalness:0.6, transparent:true, opacity:0.7 }),
-  tire: new THREE.MeshStandardMaterial({ color:0x151515, roughness:0.95 }),
-  skin: new THREE.MeshStandardMaterial({ color:0xd8a888, roughness:0.8 }),
-  cloth1: new THREE.MeshStandardMaterial({ color:0x3a5a8a, roughness:0.9 }),
-  cloth2: new THREE.MeshStandardMaterial({ color:0x7a3a3a, roughness:0.9 }),
-  cloth3: new THREE.MeshStandardMaterial({ color:0x3a7a4a, roughness:0.9 }),
-  awning: new THREE.MeshStandardMaterial({ color:0xc84040, roughness:0.9, side:THREE.DoubleSide }),
-  wood: new THREE.MeshStandardMaterial({ color:0x8a6a4a, roughness:0.9 }),
-  trunk: new THREE.MeshStandardMaterial({ color:0x5a4a3a, roughness:0.95 }),
-  leaf: new THREE.MeshStandardMaterial({ color:0x4a7a3a, roughness:0.9 }),
-  brake: new THREE.MeshStandardMaterial({ color:0xff2020, emissive:0xff0000, emissiveIntensity:0.6 }),
-  head: new THREE.MeshStandardMaterial({ color:0xfff8e0, emissive:0xfff0c0, emissiveIntensity:0.4 }),
-};
+// ---------- settings ----------
+const S = Object.assign({size:84, op:0.5, swap:false, mode:'auto'}, JSON.parse(localStorage.getItem('ist_s')||'{}'));
+function saveS(){ localStorage.setItem('ist_s', JSON.stringify(S)); layout(); }
 
-// ---------- PROSEDÜREL VARLIKLAR ----------
-function box(w,h,d,mat,x=0,y=0,z=0) {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat);
-  m.position.set(x,y,z); m.castShadow = true; m.receiveShadow = true;
+// ---------- input ----------
+const K = {gaz:0, fren:0, sol:0, sag:0, klc:0};
+const kb = {};
+addEventListener('keydown', e => kb[e.code]=1);
+addEventListener('keyup',   e => kb[e.code]=0);
+function hold(id,key){
+  const el=$(id);
+  const on=e=>{e.preventDefault();K[key]=1;el.style.background='rgba(255,255,255,.45)';};
+  const off=e=>{e.preventDefault();K[key]=0;el.style.background='';};
+  el.addEventListener('pointerdown',on);
+  el.addEventListener('pointerup',off);
+  el.addEventListener('pointercancel',off);
+  el.addEventListener('pointerleave',off);
+}
+hold('bGaz','gaz'); hold('bFren','fren'); hold('bSol','sol'); hold('bSag','sag'); hold('bKlc','klc');
+$('bUp').addEventListener('pointerdown',e=>{e.preventDefault();shift(1);});
+$('bDn').addEventListener('pointerdown',e=>{e.preventDefault();shift(-1);});
+
+function layout(){
+  const s=S.size, g=Math.round(s*1.3), m=18, right=!S.swap;
+  const place=(id,isRight,x,y,w)=>{const e=$(id);
+    e.style.width=e.style.height=w+'px';e.style.opacity=S.op;e.style.fontSize=Math.round(w*0.25)+'px';
+    e.style.left=isRight?'auto':x+'px';e.style.right=isRight?x+'px':'auto';e.style.bottom=y+'px';};
+  place('bGaz',right,m,m,g); place('bFren',right,m+g+10,m,s);
+  place('bUp',right,m,m+g+10,s); place('bDn',right,m+s+10,m+g+10,s);
+  place('bSol',!right,m,m,s); place('bSag',!right,m+s+10,m,s);
+  place('bKlc',!right,m+(s+10)/2,m+s+10,s);
+  $('mode').textContent = S.mode==='auto'?'OTO':'MANUEL';
+}
+$('sz').value=S.size; $('op').value=S.op; $('sw').checked=S.swap; $('md').value=S.mode;
+$('sz').oninput=e=>{S.size=+e.target.value;saveS();};
+$('op').oninput=e=>{S.op=+e.target.value;saveS();};
+$('sw').onchange=e=>{S.swap=e.target.checked;saveS();};
+$('md').onchange=e=>{S.mode=e.target.value;saveS();};
+$('openSet').onclick=()=>{$('menu').classList.add('hide');$('set').classList.remove('hide');};
+$('bSetIn').onclick=()=>{$('set').classList.remove('hide');};
+$('sClose').onclick=()=>{$('set').classList.add('hide'); if(!P) $('menu').classList.remove('hide');};
+
+// ---------- renderer / scene ----------
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x8fbfe8);
+scene.fog=new THREE.Fog(0x8fbfe8,150,650);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,1200);
+const R=new THREE.WebGLRenderer({antialias:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2)); R.setSize(innerWidth,innerHeight);
+R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;
+document.body.appendChild(R.domElement);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);});
+
+scene.add(new THREE.HemisphereLight(0xdfeeff,0x6b6b6b,0.7));
+const sun=new THREE.DirectionalLight(0xfff1dd,1.6);
+sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-60,right:60,top:60,bottom:-60,near:1,far:320});
+sun.shadow.camera.updateProjectionMatrix(); sun.shadow.bias=-0.0005;
+scene.add(sun,sun.target);
+
+function mkMat(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:0.5,metalness:0.15},o||{}));}
+function sh(m){m.castShadow=true;m.receiveShadow=true;return m;}
+function box(w,h,d,c,x,y,z,o){const m=sh(new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mkMat(c,o)));m.position.set(x,y,z);return m;}
+
+// Road texture with lane dashes (PBR material)
+function roadTex(){
+  const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#2b2b2e';g.fillRect(0,0,256,256);
+  g.fillStyle='#e8e8e8';
+  for(const x of [62,126,190]) for(let y=0;y<256;y+=64) g.fillRect(x,y+4,4,36);
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(1,120);
+  t.anisotropy=4; return t;
+}
+const roadMat=new THREE.MeshStandardMaterial({map:roadTex(),roughness:0.85,metalness:0.0});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(1600,1600),mkMat(0x5d7a4a,{roughness:1}));
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+const road=new THREE.Mesh(new THREE.PlaneGeometry(24,1600),roadMat);
+road.rotation.x=-Math.PI/2; road.position.y=0.02; road.receiveShadow=true; scene.add(road);
+scene.add(box(1,0.8,1600,0x9a9a9a,0,0.4,0));           // median barrier
+
+// Buildings on both sides
+const bmats=[0xd8cbb6,0xb9c3cc,0xe6e0d4,0x9aa7b5,0xc9b08f].map(c=>mkMat(c,{roughness:0.9}));
+for(let z=-700;z<=300;z+=28) for(const side of [-1,1]){
+  if(Math.random()<0.15) continue;
+  const h=14+Math.random()*60, w=16+Math.random()*12, d=18+Math.random()*10;
+  const m=sh(new THREE.Mesh(new THREE.BoxGeometry(1,1,1),bmats[(Math.random()*5)|0]));
+  m.scale.set(w,h,d); m.position.set(side*(38+Math.random()*12),h/2,z); scene.add(m);
+}
+
+// Sign texture helper
+function signMesh(text,bg,fg,w,h){
+  const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+  g.fillStyle=bg;g.fillRect(0,0,512,256);g.fillStyle=fg;g.font='bold 120px sans-serif';
+  g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,134);
+  const t=new THREE.CanvasTexture(c);
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t}));
   return m;
 }
-
-// Araba iskeleti: uzunluk L, genişlik W, yükseklik H
-function makeCar({ bodyMat, L=4.2, W=1.8, H=1.4, taxi=false }) {
-  const g = new THREE.Group();
-  // alt gövde
-  g.add(box(W, H*0.45, L, bodyMat, 0, H*0.45, 0));
-  // kabin
-  const cabin = box(W*0.88, H*0.42, L*0.48, bodyMat, 0, H*0.88, -L*0.05);
-  g.add(cabin);
-  // camlar
-  const winSide = new THREE.Mesh(new THREE.BoxGeometry(W*0.9, H*0.28, L*0.42), M.glass);
-  winSide.position.set(0, H*0.9, -L*0.05); g.add(winSide);
-  const winFront = new THREE.Mesh(new THREE.BoxGeometry(W*0.8, H*0.28, 0.05), M.glass);
-  winFront.position.set(0, H*0.9, L*0.19); g.add(winFront);
-  const winBack = winFront.clone(); winBack.position.z = -L*0.29; g.add(winBack);
-  // tekerlekler
-  const wheelR = H*0.28, wheelW = 0.22;
-  const wheelGeo = new THREE.CylinderGeometry(wheelR, wheelR, wheelW, 12);
-  [[-W/2, L*0.32],[W/2, L*0.32],[-W/2, -L*0.32],[W/2, -L*0.32]].forEach(([x,z])=>{
-    const w = new THREE.Mesh(wheelGeo, M.tire);
-    w.rotation.z = Math.PI/2; w.position.set(x, wheelR, z);
-    w.castShadow = true; g.add(w);
-  });
-  // farlar
-  const hlGeo = new THREE.BoxGeometry(0.28, 0.12, 0.05);
-  const hlL = new THREE.Mesh(hlGeo, M.head); hlL.position.set(-W*0.32, H*0.55, L/2+0.01); g.add(hlL);
-  const hlR = hlL.clone(); hlR.position.x = W*0.32; g.add(hlR);
-  // stoplar
-  const tlGeo = new THREE.BoxGeometry(0.3, 0.12, 0.05);
-  const tlL = new THREE.Mesh(tlGeo, M.brake); tlL.position.set(-W*0.32, H*0.55, -L/2-0.01); g.add(tlL);
-  const tlR = tlL.clone(); tlR.position.x = W*0.32; g.add(tlR);
-  // tamponlar
-  g.add(box(W*0.95, H*0.18, 0.12, M.chrome, 0, H*0.3, L/2+0.04));
-  g.add(box(W*0.95, H*0.18, 0.12, M.chrome, 0, H*0.3, -L/2-0.04));
-  // taksi lambası
-  if (taxi) {
-    const lamp = box(0.5, 0.18, 0.25, M.yellow, 0, H*1.15, -L*0.05);
-    g.add(lamp);
-  }
+// Vatan gas station (left side, z=-300) and Vatan restaurant (left, z=-420)
+function station(){
+  const g=new THREE.Group();
+  g.add(box(14,6,6,0xffffff,-48,3,0));                       // shop
+  for(const dz of [-6,6]) g.add(box(0.5,5.5,0.5,0xcccccc,-30+0,2.75,dz));
+  const canopy=box(18,0.6,14,0xf5f5f5,-30,6,0,{metalness:0.3}); g.add(canopy);
+  g.add(box(1.2,1.4,0.8,0xd32f2f,-30,1,-2.5)); g.add(box(1.2,1.4,0.8,0xd32f2f,-30,1,2.5)); // pumps
+  const s1=signMesh('VATAN','#d32f2f','#ffffff',10,5); s1.position.set(-48,5.2,3.05); g.add(s1);
+  const s2=signMesh('VATAN','#d32f2f','#ffffff',6,3); s2.position.set(-30,6.8,7.0); g.add(s2);
+  g.position.set(0,0,-300);
   return g;
 }
+scene.add(station());
+const rest=new THREE.Group();
+rest.add(box(18,7,10,0xfff3e0,-52,3.5,0));
+const rs=signMesh('VATAN RESTORAN','#b71c1c','#ffffff',12,4); rs.position.set(-52,7.8,5.1); rest.add(rs);
+rest.position.set(0,0,-420); scene.add(rest);
 
-// Yaya
-function makePedestrian(clothMat) {
-  const g = new THREE.Group();
-  g.add(box(0.36, 0.65, 0.22, clothMat, 0, 0.65, 0));          // gövde
-  const head = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 8), M.skin);
-  head.position.y = 1.12; head.castShadow = true; g.add(head);
-  // bacaklar
-  const legGeo = new THREE.BoxGeometry(0.13, 0.55, 0.15);
-  const l1 = new THREE.Mesh(legGeo, M.black); l1.position.set(-0.1, 0.28, 0); g.add(l1);
-  const l2 = l1.clone(); l2.position.x = 0.1; g.add(l2);
-  // kollar
-  const armGeo = new THREE.BoxGeometry(0.11, 0.5, 0.13);
-  const a1 = new THREE.Mesh(armGeo, clothMat); a1.position.set(-0.24, 0.72, 0); g.add(a1);
-  const a2 = a1.clone(); a2.position.x = 0.24; g.add(a2);
-  return g;
+// ---------- procedural rig helpers ----------
+const skinTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#c48f6c';g.fillRect(0,0,256,256);
+  for(let i=0;i<60;i++){g.fillStyle='rgba(40,30,25,'+(0.25+Math.random()*0.35)+')';g.beginPath();
+    g.ellipse(Math.random()*256,Math.random()*256,4+Math.random()*18,3+Math.random()*10,Math.random()*3,0,7);g.fill();}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;})();
+const skin=new THREE.MeshStandardMaterial({map:skinTex,roughness:0.6});
+function limb(){return sh(new THREE.Mesh(new THREE.CylinderGeometry(0.04,0.035,1,10),skin));}
+function hand(){return sh(new THREE.Mesh(new THREE.SphereGeometry(0.055,10,8),skin));}
+function setLimb(m,a,b){const d=new THREE.Vector3().subVectors(b,a);const L=d.length()||0.001;
+  m.position.copy(a).addScaledVector(d,0.5);m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(UP,d.clone().normalize());}
+function wheel(r,w,x,y,z){
+  const g=new THREE.CylinderGeometry(r,r,w,20); g.rotateZ(Math.PI/2);
+  const m=sh(new THREE.Mesh(g,mkMat(0x151515,{roughness:0.8})));
+  const rg=new THREE.CylinderGeometry(r*0.6,r*0.6,w+0.01,16); rg.rotateZ(Math.PI/2);
+  m.add(new THREE.Mesh(rg,mkMat(0xbfbfbf,{metalness:0.8,roughness:0.3})));
+  m.position.set(x,y,z); m.rotation.order='YXZ'; return m;
 }
 
-// Bakkal cephesi
-function makeBakkal() {
-  const g = new THREE.Group();
-  g.add(box(4.5, 3.0, 0.3, M.building, 0, 1.5, 0));            // duvar
-  // kapı
-  g.add(box(0.9, 1.9, 0.05, M.wood, -1.4, 0.95, 0.17));
-  // vitrin
-  g.add(box(1.6, 1.2, 0.05, M.glass, 0.4, 1.3, 0.17));
-  // tente
-  const aw = box(4.8, 0.08, 1.1, M.awning, 0, 2.5, 0.7);
-  aw.rotation.x = -0.15; g.add(aw);
-  // raf kutuları (vitrin içi)
-  for (let i=0;i<6;i++){
-    const c = box(0.2, 0.25, 0.15, i%2? M.red : M.yellow, -0.2 + (i%3)*0.35, 0.95 + Math.floor(i/3)*0.35, 0.25);
-    g.add(c);
+// ---------- bike ----------
+function buildBike(){
+  const VG=new THREE.Group(); VG.rotation.order='YXZ';
+  const ph=new THREE.Group(); VG.add(ph);
+  ph.add(box(0.5,0.3,1.05,0xc62828,0,0.92,-0.1,{metalness:0.5,roughness:0.3}));
+  ph.add(box(0.42,0.12,0.8,0x111111,0,0.8,0.5));
+  ph.add(box(0.34,0.5,1.1,0x263238,0,0.55,-0.05,{metalness:0.6,roughness:0.35}));
+  ph.add(box(0.36,0.22,0.5,0x1f2a33,0,0.52,-0.6));
+  const wF=wheel(0.33,0.18,0,0.33,-0.85), wR=wheel(0.33,0.2,0,0.33,0.75);
+  VG.add(wF,wR);
+  const handle=new THREE.Mesh(new THREE.CylinderGeometry(0.018,0.018,0.7,8),mkMat(0x222222,{metalness:0.8}));
+  handle.rotation.order='YXZ'; handle.rotation.z=Math.PI/2; handle.position.set(0,1.12,-0.5); VG.add(handle);
+  const torso=box(0.42,0.55,0.28,0x2c2c2c,0,1.15,0.25); VG.add(torso);
+  const head=sh(new THREE.Mesh(new THREE.SphereGeometry(0.13,16,12),mkMat(0xf2f2f2,{roughness:0.3})));
+  head.position.set(0,1.62,0.25); VG.add(head);
+  const armL=limb(), armR=limb(), legL=limb(), legR=limb();
+  const handL=hand(), handR=hand(), footL=hand(), footR=hand();
+  [armL,armR,legL,legR,handL,handR,footL,footR].forEach(o=>VG.add(o));
+  VG.userData={type:'bike',len:2.3,ph,wF,wR,wheels:[wF,wR],handle,torso,head,armL,armR,handL,handR,legL,legR,footL,footR,
+    chase:new THREE.Vector3(0,2.2,4.2),eye:new THREE.Vector3(0,1.6,0.2),glbWheels:[]};
+  return VG;
+}
+
+// ---------- car ----------
+function buildCar(){
+  const VG=new THREE.Group(); VG.rotation.order='YXZ';
+  const ph=new THREE.Group(); VG.add(ph);
+  ph.add(box(1.8,0.55,4.2,0xf2f2f2,0,0.6,0,{metalness:0.4}));
+  ph.add(box(1.5,0.5,2.1,0x1b2630,0,1.2,0.1,{metalness:0.2,roughness:0.2}));
+  const wFL=wheel(0.33,0.22,-0.85,0.33,-1.35), wFR=wheel(0.33,0.22,0.85,0.33,-1.35);
+  const wRL=wheel(0.33,0.22,-0.85,0.33,1.35),  wRR=wheel(0.33,0.22,0.85,0.33,1.35);
+  VG.add(wFL,wFR,wRL,wRR);
+  const cw=new THREE.Vector3(-0.35,1.0,-0.45);
+  const sw=new THREE.Mesh(new THREE.TorusGeometry(0.18,0.02,8,24),mkMat(0x111111));
+  sw.rotation.order='YXZ'; sw.position.copy(cw); VG.add(sw);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(0.04,10,8),mkMat(0x111111)); knob.position.set(-0.05,0.92,-0.2); VG.add(knob);
+  const armL=limb(), armR=limb(), legL=limb(), legR=limb();
+  const handL=hand(), handR=hand(), footL=hand(), footR=hand();
+  [armL,armR,legL,legR,handL,handR,footL,footR].forEach(o=>VG.add(o));
+  VG.userData={type:'car',len:4.4,ph,wF:null,wFL,wFR,wRL,wRR,wheels:[wFL,wFR,wRL,wRR],sw,cw,knob,
+    armL,armR,handL,handR,legL,legR,footL,footR,
+    chase:new THREE.Vector3(0,2.2,6),eye:new THREE.Vector3(-0.35,1.15,-0.1),glbWheels:[]};
+  return VG;
+}
+
+// ---------- GLB loading (files next to index.html) ----------
+const gl=new THREE.GLTFLoader();
+function loadGLB(url,VG,type){
+  gl.load(url,g=>{
+    const root=g.scene;
+    const box3=new THREE.Box3().setFromObject(root);
+    const size=box3.getSize(new THREE.Vector3()), c=box3.getCenter(new THREE.Vector3());
+    const L=Math.max(size.x,size.y,size.z);
+    const s=VG.userData.len/L;
+    root.scale.setScalar(s);
+    root.position.set(-c.x*s,-box3.min.y*s,-c.z*s);
+    root.rotation.y=FLIP[type]?Math.PI:0;
+    root.traverse(o=>{
+      if(o.isMesh){o.castShadow=o.receiveShadow=true;
+        if(/wheel|tire|tyre|tekerlek|lastik/i.test(o.name)) VG.userData.glbWheels.push(o);}
+    });
+    const wrap=new THREE.Group(); wrap.add(root); VG.add(wrap);
+    VG.userData.ph.visible=false;
+    if(VG.userData.glbWheels.length) VG.userData.wheels.forEach(w=>w.visible=false);
+  },undefined,()=>warn('Model yüklenemedi: '+url,2.5));
+}
+
+// ---------- game state ----------
+let VG=null, P=null, camMode='fp', running=false, wT=0, reachedVatan=false;
+const smokeN=160, sPos=new Float32Array(smokeN*3), sVel=new Float32Array(smokeN*3), sLife=new Float32Array(smokeN);
+let sIdx=0;
+for(let i=0;i<smokeN;i++) sPos[i*3+1]=-999;
+const sGeo=new THREE.BufferGeometry(); sGeo.setAttribute('position',new THREE.BufferAttribute(sPos,3));
+const smoke=new THREE.Points(sGeo,new THREE.PointsMaterial({color:0x0b0b0b,size:1.3,transparent:true,opacity:0.55,depthWrite:false}));
+scene.add(smoke);
+
+function warn(t,s=1.2){const e=$('warn');e.textContent=t;e.style.display='block';wT=s;}
+let msgT=0; function msg(t,s=3){const e=$('msg');e.textContent=t;e.style.display='block';msgT=s;}
+
+function spawn(type,file){
+  if(VG) scene.remove(VG);
+  VG = type==='bike'? buildBike(): buildCar();
+  scene.add(VG);
+  P={type,x:6,z:-200,h:0,v:0,gear:1,clutch:0,steer:0,wheelie:0,wAng:0,roll:0,fallT:0,fell:false,fallAnim:0,
+     shiftT:0,rh:new THREE.Vector3(),rhInit:false};
+  VG.position.set(P.x,0,P.z);
+  loadGLB(file,VG,type);
+  reachedVatan=false;
+  if(type==='car') P.rh.set(0.12,1.2,-0.45);
+  camMode='fp';
+  $('menu').classList.add('hide'); $('set').classList.add('hide');
+  running=true;
+  msg('Hazır! Vatan istasyonu solda', 3);
+}
+document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>spawn(b.dataset.v,b.dataset.f));
+$('bMenu').onclick=()=>{running=false;P=null;if(VG){scene.remove(VG);VG=null;}$('menu').classList.remove('hide');};
+$('bCam').onclick=()=>{camMode=camMode==='fp'?'rear':'fp';};
+
+// ---------- gears ----------
+function shift(d){
+  if(!P) return;
+  if(S.mode==='manual' && P.clutch<0.5){warn('Debriyaja bas!',0.8);return;}
+  const ng=Math.max(-1,Math.min(6,P.gear+d));
+  if(ng===P.gear) return;
+  P.gear=ng; P.shiftT=0.35;
+}
+addEventListener('keydown',e=>{if(e.code==='KeyE')shift(1);if(e.code==='KeyQ')shift(-1);});
+
+// ---------- smoke ----------
+function emit(x,y,z,vx,vy,vz){const i=sIdx;sIdx=(sIdx+1)%smokeN;sPos.set([x,y,z],i*3);sVel.set([vx,vy,vz],i*3);sLife[i]=1.4;}
+function smokeStep(dt){
+  for(let i=0;i<smokeN;i++){
+    if(sLife[i]<=0){sPos[i*3+1]=-999;continue;}
+    sLife[i]-=dt;
+    for(let k=0;k<3;k++) sPos[i*3+k]+=sVel[i*3+k]*dt;
+    sVel[i*3+1]*=0.99;
   }
-  // tabela
-  g.add(box(2.0, 0.5, 0.08, M.white, 0, 2.9, 0.2));
-  return g;
+  sGeo.attributes.position.needsUpdate=true;
 }
 
-// Ağaç
-function makeTree() {
-  const g = new THREE.Group();
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 1.6, 8), M.trunk);
-  trunk.position.y = 0.8; trunk.castShadow = true; g.add(trunk);
-  const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.9, 10, 8), M.leaf);
-  leaf.position.y = 2.2; leaf.castShadow = true; g.add(leaf);
-  return g;
-}
+// ---------- update ----------
+function update(dt){
+  const ud=VG.userData;
+  const gaz=Math.max(K.gaz,kb.KeyW?1:0), fren=Math.max(K.fren,kb.KeyS?1:0);
+  const clutchT=(K.klc||kb.KeyC)?1:0;
+  P.clutch+=(clutchT-P.clutch)*Math.min(1,dt*10);
+  const sT=((K.sag||kb.KeyD)?1:0)-((K.sol||kb.KeyA)?1:0);
+  P.steer+=(sT-P.steer)*Math.min(1,dt*6);
+  P.shiftT=Math.max(0,P.shiftT-dt);
 
-// ---------- DÜNYA KURULUMU ----------
-const world = new THREE.Group();
-scene.add(world);
-
-const ROAD_W = 8, SIDEWALK_W = 2.5, BLOCK_L = 12;
-const STREET_LEN = 180;
-
-// yol
-const road = new THREE.Mesh(new THREE.PlaneGeometry(ROAD_W, STREET_LEN), M.asphalt);
-road.rotation.x = -Math.PI/2; road.position.y = 0; road.receiveShadow = true;
-world.add(road);
-// orta çizgi (kesikli)
-for (let z=-STREET_LEN/2; z<STREET_LEN/2; z+=6) {
-  const dash = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 2.2), M.yellow);
-  dash.rotation.x = -Math.PI/2; dash.position.set(0, 0.01, z); world.add(dash);
-}
-// kaldırımlar
-[-1,1].forEach(s=>{
-  const sw = new THREE.Mesh(new THREE.BoxGeometry(SIDEWALK_W, 0.18, STREET_LEN), M.sidewalk);
-  sw.position.set(s*(ROAD_W/2 + SIDEWALK_W/2), 0.09, 0);
-  sw.receiveShadow = true; world.add(sw);
-});
-// binalar + bakkal + ağaçlar
-const buildingMats = [M.building, M.building2, M.building3];
-for (let z=-STREET_LEN/2 + 4; z<STREET_LEN/2 - 4; z += BLOCK_L) {
-  [-1,1].forEach(side=>{
-    const h = 6 + Math.random()*6;
-    const w = 6 + Math.random()*3;
-    const bMat = buildingMats[Math.floor(Math.random()*3)];
-    const b = box(w, h, 8, bMat, side*(ROAD_W/2 + SIDEWALK_W + w/2), h/2, z);
-    world.add(b);
-    // pencereler
-    const rows = Math.floor(h/2);
-    for (let r=0;r<rows;r++){
-      for (let c=-1;c<=1;c++){
-        const win = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.2), M.window);
-        win.position.set(side*(ROAD_W/2 + SIDEWALK_W + 0.01), 1.5 + r*2.0, z + c*1.8);
-        win.rotation.y = -side*Math.PI/2;
-        world.add(win);
-      }
-    }
-    // ağaç
-    if (Math.random() < 0.5) {
-      const t = makeTree();
-      t.position.set(side*(ROAD_W/2 + SIDEWALK_W*0.6), 0.18, z + BLOCK_L*0.35);
-      world.add(t);
-    }
-  });
-}
-// bakkal (sabit konum, keşfedilebilir)
-const bakkal = makeBakkal();
-bakkal.position.set(ROAD_W/2 + SIDEWALK_W + 0.5, 0, 20);
-bakkal.rotation.y = -Math.PI/2;
-world.add(bakkal);
-const BAKKAL_POS = new THREE.Vector3(bakkal.position.x - 1.5, 0, bakkal.position.z);
-
-// park etmiş araçlar (sabit)
-const parkedSpecs = [
-  { x: -ROAD_W/2 + 1.2, z: 10, mat: M.white, taxi:false, L:4.2, W:1.8, H:1.35 },
-  { x: -ROAD_W/2 + 1.2, z: -8, mat: M.yellow, taxi:true, L:4.6, W:1.85, H:1.4 },
-  { x: -ROAD_W/2 + 1.2, z: -30, mat: M.red, taxi:false, L:4.0, W:1.75, H:1.3 },
-  { x: -ROAD_W/2 + 1.2, z: 40, mat: M.white, taxi:false, L:4.3, W:1.8, H:1.35 },
-];
-parkedSpecs.forEach(s=>{
-  const car = makeCar({ bodyMat:s.mat, L:s.L, W:s.W, H:s.H, taxi:s.taxi });
-  car.position.set(s.x, 0, s.z);
-  world.add(car);
-});
-
-// hareketli trafik (öndeki araç)
-const traffic = [];
-for (let i=0;i<3;i++){
-  const mat = [M.red, M.white, M.yellow][i];
-  const car = makeCar({ bodyMat:mat, L:4.2, W:1.8, H:1.35, taxi:i===2 });
-  car.position.set(i%2? -1.8 : 1.8, 0, -60 - i*30);
-  world.add(car);
-  traffic.push({ obj:car, speed: 4 + i, lane: i%2? -1.8 : 1.8 });
-}
-
-// yayalar
-const peds = [];
-const pedCloths = [M.cloth1, M.cloth2, M.cloth3];
-for (let i=0;i<8;i++){
-  const p = makePedestrian(pedCloths[i%3]);
-  const side = i%2? 1 : -1;
-  p.position.set(side*(ROAD_W/2 + SIDEWALK_W*0.5), 0.18, -70 + i*18);
-  p.userData.speed = 0.8 + Math.random()*0.6;
-  p.userData.dir = Math.random()<0.5? 1 : -1;
-  world.add(p);
-  peds.push(p);
-}
-
-// ---------- OYUNCU ARABASI ----------
-const playerCar = makeCar({ bodyMat:M.red, L:4.3, W:1.82, H:1.38, taxi:false });
-playerCar.position.set(1.8, 0, -40);
-world.add(playerCar);
-
-// ---------- OYUNCU (yaya) ----------
-const playerPed = makePedestrian(M.cloth1);
-playerPed.visible = false;
-world.add(playerPed);
-
-// ---------- KAMERA ----------
-const camRig = new THREE.Object3D();
-scene.add(camRig);
-let camMode = 'chase';
-
-// ---------- KONTROLLER ----------
-const keys = {};
-addEventListener('keydown', e=>{ keys[e.key.toLowerCase()] = true; });
-addEventListener('keyup', e=>{ keys[e.key.toLowerCase()] = false; });
-
-const joy = document.getElementById('joy');
-const knob = document.getElementById('joyKnob');
-let joyVec = { x:0, y:0 };
-let joyActive = false, joyId = null, joyCenter = { x:0, y:0 };
-
-function joyStart(e){
-  const t = e.touches? e.touches[0] : e;
-  const r = joy.getBoundingClientRect();
-  joyCenter.x = r.left + r.width/2;
-  joyCenter.y = r.top + r.height/2;
-  joyActive = true; joyId = t.identifier ?? 'mouse';
-  joyMove(e);
-}
-function joyMove(e){
-  if (!joyActive) return;
-  let t = e.touches? e.touches[0] : e;
-  if (e.touches && joyId !== null) {
-    for (const tt of e.touches) if (tt.identifier === joyId) t = tt;
+  // automatic gearbox
+  if(S.mode==='auto' && P.shiftT<=0){
+    const idx=P.gear+1, kmh=Math.abs(P.v)*3.6;
+    if(P.gear===0 && gaz>0) shiftAuto(1);
+    else if(P.gear>=1 && P.gear<6 && kmh>CAP[idx]*0.92 && gaz>0.1) shiftAuto(1);
+    else if(P.gear>=2 && kmh<CAP[idx-1]*0.55) shiftAuto(-1);
   }
-  const dx = t.clientX - joyCenter.x, dy = t.clientY - joyCenter.y;
-  const max = 50;
-  const len = Math.hypot(dx,dy) || 1;
-  const cx = Math.max(-max, Math.min(max, dx));
-  const cy = Math.max(-max, Math.min(max, dy));
-  knob.style.left = (42 + cx) + 'px';
-  knob.style.top = (42 + cy) + 'px';
-  joyVec.x = cx/max; joyVec.y = cy/max;
-}
-function joyEnd(){ joyActive = false; joyVec.x = 0; joyVec.y = 0;
-  knob.style.left = '42px'; knob.style.top = '42px'; joyId = null; }
-joy.addEventListener('touchstart', joyStart, {passive:true});
-joy.addEventListener('touchmove', joyMove, {passive:true});
-joy.addEventListener('touchend', joyEnd);
-joy.addEventListener('touchcancel', joyEnd);
-joy.addEventListener('mousedown', joyStart);
-addEventListener('mousemove', joyMove);
-addEventListener('mouseup', joyEnd);
+  function shiftAuto(d){P.gear=Math.max(-1,Math.min(6,P.gear+d));P.shiftT=0.35;}
 
-let gasHeld = false, brakeHeld = false;
-const gasBtn = document.getElementById('gasBtn');
-const brakeBtn = document.getElementById('brakeBtn');
-function bindHold(el, on, off){
-  el.addEventListener('touchstart', e=>{ e.preventDefault(); on(); }, {passive:false});
-  el.addEventListener('touchend', e=>{ e.preventDefault(); off(); }, {passive:false});
-  el.addEventListener('mousedown', on);
-  el.addEventListener('mouseup', off);
-  el.addEventListener('mouseleave', off);
-}
-bindHold(gasBtn, ()=>gasHeld=true, ()=>gasHeld=false);
-bindHold(brakeBtn, ()=>brakeHeld=true, ()=>brakeHeld=false);
+  // engine / drivetrain
+  const idx=P.gear+1;
+  const cap=(CAP[idx]*(P.type==='car'?1.35:1))/3.6;
+  const engage=P.gear!==0?(1-Math.max(P.clutch,P.shiftT>0?1:0)):0;
+  const A=P.type==='car'?11:13;
+  let eng=0;
+  if(P.gear!==0 && cap>0) eng=gaz*engage*A*(2.2/RAT[idx])*Math.max(0,1-Math.abs(P.v)/cap)*(P.gear<0?-1:1);
+  P.v+=eng*dt;
+  if(fren) P.v-=Math.sign(P.v)*Math.min(Math.abs(P.v),18*dt);
+  P.v-=P.v*0.035*dt;
 
-// ---------- MOD DEĞİŞTİRME ----------
-const modeBtn = document.getElementById('modeBtn');
-const hint = document.getElementById('hint');
-let inCar = true;
+  // steering
+  P.h-=P.steer*dt*1.4*Math.min(1,Math.abs(P.v)/8)*Math.sign(P.v||1);
+  P.x+=-Math.sin(P.h)*P.v*dt;
+  P.z+=-Math.cos(P.h)*P.v*dt;
 
-function setMode(car){
-  inCar = car;
-  if (inCar) {
-    playerPed.visible = false;
-    playerCar.visible = true;
-    // oyuncu arabaya dönsün: araba konumuna yerleş
-    playerPed.position.copy(playerCar.position);
-    modeBtn.textContent = 'İn';
-    hint.textContent = 'Sürüş: joystick + gaz/fren. İnmek için sağ üstteki buton.';
-  } else {
-    playerCar.visible = true;
-    // arabadan çık: sağ tarafa
-    const exit = new THREE.Vector3(1.6, 0, 0).applyQuaternion(playerCar.quaternion);
-    playerPed.position.copy(playerCar.position).add(exit);
-    playerPed.position.y = 0.18;
-    playerPed.rotation.y = playerCar.rotation.y + Math.PI/2;
-    playerPed.visible = true;
-    modeBtn.textContent = 'Bin';
-    hint.textContent = 'Yürü: joystick. Bakkala yaklaş (sağ tarafta). Arabaya binmek için buton.';
+  // wheelie (bike)
+  const wT2=(P.type==='bike'&&gaz>0.8&&P.gear>=1&&P.gear<=2&&P.clutch<0.2&&P.shiftT<=0)?0.42:0;
+  P.wheelie+=(wT2-P.wheelie)*Math.min(1,dt*3);
+
+  // reverse too far -> warning, then fall (bike)
+  if(P.v<-7 && !P.fell){
+    warn('Çok geridesin!',0.8);
+    P.fallT+=dt;
+    if(P.fallT>1.2 && P.type==='bike'){P.fell=true;P.fallAnim=0;}
+  } else P.fallT=Math.max(0,P.fallT-dt);
+  if(P.fell){
+    P.fallAnim+=dt;
+    if(P.fallAnim>3){P.fell=false;P.v=0;P.gear=1;P.fallT=0;P.wheelie=0;P.fallAnim=0;}
   }
-  camMode = inCar ? 'chase' : 'third';
-}
-modeBtn.addEventListener('click', ()=>{ setMode(!inCar); });
+  const rollT=P.fell?1.45:(-P.steer*0.18*Math.min(1,Math.abs(P.v)/20));
+  P.roll+=(rollT-P.roll)*Math.min(1,dt*(P.fell?1.8:6));
 
-// ---------- OYUN DÖNGÜSÜ ----------
-const clock = new THREE.Clock();
-let velocity = 0;
-const MAX_SPEED = 14, ACCEL = 9, BRAKE = 18, FRICTION = 5, TURN = 1.8;
+  // wheels
+  P.wAng+=P.v*dt/0.33;
+  ud.wheels.forEach(w=>{w.rotation.x=P.wAng;});
+  ud.glbWheels.forEach(o=>{o.rotation.x=P.wAng;});
+  if(P.type==='bike'){ ud.wF.rotation.y=P.steer*0.4; }
+  else{ ud.wFL.rotation.y=P.steer*0.45; ud.wFR.rotation.y=P.steer*0.45; }
 
-function updateCar(dt){
-  // ileri/geri
-  const forward = gasHeld || keys['w'] || keys['arrowup'] || (-joyVec.y > 0.4);
-  const back = brakeHeld || keys['s'] || keys['arrowdown'] || (joyVec.y > 0.4);
-  if (forward) velocity = Math.min(MAX_SPEED, velocity + ACCEL*dt);
-  else if (back) velocity = Math.max(-MAX_SPEED*0.5, velocity - BRAKE*dt);
-  else {
-    if (Math.abs(velocity) < 0.05) velocity = 0;
-    else velocity -= Math.sign(velocity) * FRICTION * dt;
+  // body transform
+  VG.position.set(P.x,0,P.z);
+  VG.rotation.set(P.type==='bike'?P.wheelie:0,P.h,P.roll);
+
+  // bike: handlebar + rider arms/legs
+  if(P.type==='bike'){
+    const ang=P.steer*0.45;
+    ud.handle.rotation.y=ang;
+    const gc=new THREE.Vector3(0,1.12,-0.5);
+    const gL=gc.clone().add(new THREE.Vector3(-0.3,0,0).applyAxisAngle(UP,ang));
+    const gR=gc.clone().add(new THREE.Vector3(0.3,0,0).applyAxisAngle(UP,ang));
+    const shL=new THREE.Vector3(-0.2,1.32,0.25), shR=new THREE.Vector3(0.2,1.32,0.25);
+    setLimb(ud.armL,shL,gL); ud.handL.position.copy(gL);
+    setLimb(ud.armR,shR,gR); ud.handR.position.copy(gR);
+    const lift=P.clutch*0.22+(P.shiftT>0?0.15:0);
+    const fL=new THREE.Vector3(-0.2,0.25+lift,-0.4), fR=new THREE.Vector3(0.2,0.25,-0.4);
+    const hL=new THREE.Vector3(-0.18,0.85,0.2), hR=new THREE.Vector3(0.18,0.85,0.2);
+    setLimb(ud.legL,hL,fL); ud.footL.position.copy(fL);
+    setLimb(ud.legR,hR,fR); ud.footR.position.copy(fR);
+    ud.head.visible=camMode!=='fp';
   }
-  // direksiyon
-  let steer = 0;
-  if (keys['a'] || keys['arrowleft'] || joyVec.x < -0.3) steer += 1;
-  if (keys['d'] || keys['arrowright'] || joyVec.x > 0.3) steer -= 1;
-  if (Math.abs(velocity) > 0.2) {
-    playerCar.rotation.y += steer * TURN * dt * Math.sign(velocity) * Math.min(1, Math.abs(velocity)/6);
+  // car: steering wheel, arms on wheel / gear knob, clutch foot
+  else{
+    ud.sw.rotation.z=-P.steer*2.6;
+    const a=-P.steer*2.6, rr=0.18;
+    const rimL=ud.cw.clone().add(new THREE.Vector3(-rr*Math.cos(a),-rr*Math.sin(a),0));
+    const rimR=ud.cw.clone().add(new THREE.Vector3(rr*Math.cos(a),rr*Math.sin(a),0));
+    const target=P.shiftT>0?ud.knob.position.clone():rimR;
+    if(!P.rhInit){P.rh.copy(rimR);P.rhInit=true;}
+    P.rh.lerp(target,Math.min(1,dt*14));
+    const shL=new THREE.Vector3(-0.6,1.15,0.05), shR=new THREE.Vector3(-0.12,1.15,0.05);
+    setLimb(ud.armL,shL,rimL); ud.handL.position.copy(rimL);
+    setLimb(ud.armR,shR,P.rh); ud.handR.position.copy(P.rh);
+    const fp=new THREE.Vector3(-0.42,0.2+P.clutch*0.12+(P.shiftT>0?0.06:0),-1.0);
+    const hp=new THREE.Vector3(-0.45,0.6,-0.2);
+    setLimb(ud.legL,hp,fp); ud.footL.position.copy(fp);
+    setLimb(ud.legR,new THREE.Vector3(-0.2,0.6,-0.2),new THREE.Vector3(-0.2,0.2,-0.9)); ud.footR.position.set(-0.2,0.2,-0.9);
   }
-  // hareket
-  const dir = new THREE.Vector3(0,0,-1).applyQuaternion(playerCar.quaternion);
-  playerCar.position.addScaledVector(dir, velocity * dt);
-  // sınırlar
-  playerCar.position.z = Math.max(-STREET_LEN/2 + 5, Math.min(STREET_LEN/2 - 5, playerCar.position.z));
-  playerCar.position.x = Math.max(-ROAD_W/2 + 1.2, Math.min(ROAD_W/2 - 1.2, playerCar.position.x));
-  // tekerlek dönüşü (basit görsel: araba hafif zıplasın)
-  playerCar.position.y = Math.sin(clock.elapsedTime*10) * 0.005 * Math.min(1, Math.abs(velocity)/5);
-}
 
-function updatePedestrian(dt){
-  const speed = 2.4;
-  const f = -joyVec.y, s = joyVec.x;
-  if (Math.abs(f) > 0.15 || Math.abs(s) > 0.15) {
-    const dir = new THREE.Vector3(s, 0, f).normalize();
-    if (dir.lengthSq() > 0) {
-      playerPed.rotation.y = Math.atan2(dir.x, dir.z);
-      playerPed.position.addScaledVector(dir, speed * dt);
+  // smoke: black exhaust
+  if(gaz>0.15 && P.gear!==0){
+    const n=Math.ceil(gaz*3);
+    const back=new THREE.Vector3(Math.sin(P.h),0,Math.cos(P.h));
+    const ex=VG.localToWorld(P.type==='bike'?new THREE.Vector3(0,0.5,1.2):new THREE.Vector3(0,0.45,2.3));
+    for(let i=0;i<n;i++){
+      emit(ex.x+(Math.random()-0.5)*0.3,ex.y,ex.z+(Math.random()-0.5)*0.3,
+           back.x*(2+Math.random()*3)+(Math.random()-0.5),1+Math.random()*1.5,back.z*(2+Math.random()*3)+(Math.random()-0.5));
     }
   }
-  playerPed.position.z = Math.max(-STREET_LEN/2 + 5, Math.min(STREET_LEN/2 - 5, playerPed.position.z));
-  playerPed.position.x = Math.max(-ROAD_W/2 - SIDEWALK_W + 0.5, Math.min(ROAD_W/2 + SIDEWALK_W - 0.5, playerPed.position.x));
-  // bakkal yakınlık
-  const d = playerPed.position.distanceTo(BAKKAL_POS);
-  if (d < 2.5) hint.textContent = 'Bakkaldesin! 2018: yumurta tane tane, peynir 100 gram…';
-  else if (d < 6) hint.textContent = 'Bakkala yaklaşıyorsun…';
-}
+  smokeStep(dt);
 
-function updateTraffic(dt){
-  traffic.forEach(t=>{
-    t.obj.position.z += t.speed * dt;
-    if (t.obj.position.z > STREET_LEN/2 - 10) t.obj.position.z = -STREET_LEN/2 + 10;
-    t.obj.position.x = t.lane;
-  });
-}
+  // Vatan arrival
+  if(!reachedVatan && P.x<-14 && P.z>-315 && P.z<-285){reachedVatan=true;msg('Vatan Benzinlik\'e vardın!',3);}
 
-function updatePeds(dt){
-  peds.forEach(p=>{
-    p.position.z += p.userData.dir * p.userData.speed * dt;
-    if (p.position.z > STREET_LEN/2 - 10) { p.userData.dir = -1; }
-    if (p.position.z < -STREET_LEN/2 + 10) { p.userData.dir = 1; }
-    p.rotation.y = p.userData.dir > 0 ? 0 : Math.PI;
-  });
-}
+  // HUD
+  const kmh=Math.round(Math.abs(P.v)*3.6), gi=P.gear+1;
+  $('spd').textContent=kmh; $('gr').textContent=P.gear<0?'R':P.gear===0?'N':P.gear;
+  $('mode').textContent=S.mode==='auto'?'OTO':'MANUEL';
+  const rp=P.clutch>0.5?gaz:Math.min(1,0.2+kmh/Math.max(1,CAP[gi])*0.8)*(1-P.clutch*0.5)+gaz*0.2;
+  $('rpmF').style.width=(Math.min(1,rp)*100)+'%';
 
-const camTargetPos = new THREE.Vector3();
-const camLook = new THREE.Vector3();
-function updateCamera(dt){
-  if (inCar) {
-    // arkadan takip
-    const offset = new THREE.Vector3(0, 3.2, 6.5).applyQuaternion(playerCar.quaternion);
-    camTargetPos.copy(playerCar.position).add(offset);
-    camLook.copy(playerCar.position).add(new THREE.Vector3(0, 1.2, 0));
-  } else {
-    const offset = new THREE.Vector3(0, 3.0, 5.5).applyQuaternion(playerPed.quaternion);
-    camTargetPos.copy(playerPed.position).add(offset);
-    camLook.copy(playerPed.position).add(new THREE.Vector3(0, 1.4, 0));
+  // camera
+  VG.updateMatrixWorld();
+  if(camMode==='fp'){
+    const p=VG.localToWorld(ud.eye.clone());
+    const l=VG.localToWorld(ud.eye.clone().add(new THREE.Vector3(0,-0.05,-10)));
+    camera.position.copy(p); camera.lookAt(l);
+  }else{
+    const p=VG.localToWorld(ud.chase.clone()), l=VG.localToWorld(new THREE.Vector3(0,1,-5));
+    camera.position.lerp(p,Math.min(1,dt*8)); camera.lookAt(l);
   }
-  camera.position.lerp(camTargetPos, 1 - Math.pow(0.001, dt));
-  camera.lookAt(camLook);
+  sun.position.set(P.x+70,140,P.z+50); sun.target.position.set(P.x,0,P.z); sun.target.updateMatrixWorld();
 }
 
-function animate(){
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  if (inCar) updateCar(dt); else updatePedestrian(dt);
-  updateTraffic(dt);
-  updatePeds(dt);
-  updateCamera(dt);
-  renderer.render(scene, camera);
+// ---------- main loop ----------
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(running&&P){
+    update(dt);
+    if(wT>0){wT-=dt;if(wT<=0)$('warn').style.display='none';}
+    if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').style.display='none';}
+  }
+  if(P && VG){ /* camera updated in update() */ }
+  R.render(scene,camera);
+  requestAnimationFrame(loop);
 }
-
-// ---------- YENİDEN BOYUTLANDIR ----------
-addEventListener('resize', ()=>{
-  camera.aspect = innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth, innerHeight);
-});
-
-// ---------- BAŞLAT ----------
-camera.position.set(0, 4, 8);
-document.getElementById('loading').style.display = 'none';
-animate();
+// initial camera so scene is visible behind menu
+camera.position.set(0,5,-180); camera.lookAt(0,1,-260);
+layout();
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
